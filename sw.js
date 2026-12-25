@@ -1,12 +1,12 @@
 /* =========================================================
-   بوابة طلاب سبارك — Service Worker (PWA)
+   Spark Team — Service Worker (PWA)
    - تخزين الخطوط والشعار والملفات الأساسية محلياً للسرعة والعمل دون إنترنت
    - تخزين صور الخطط الدراسية عند أول فتح لها (Cache-First) لتجنب إبطاء التثبيت
    - تحديث بيانات Google Sheet CSV بأسلوب الشبكة أولاً (Network-First)
    - لا يكسر التطبيق أبداً عند الفتح المحلي أو عند غياب الخادم
    ========================================================= */
 
-const CACHE_VERSION = 'spark-portal-v1';
+const CACHE_VERSION = 'spark-team-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;

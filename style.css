@@ -1,5 +1,5 @@
 /* =========================================================
-   بوابة طلاب سبارك — ملف التنسيق الرئيسي (CSS3 صافي بدون أطر عمل)
+   Spark Team — ملف التنسيق الرئيسي (CSS3 صافي بدون أطر عمل)
    الألوان الأساسية في الوضع الفاتح (التزام حرفي):
    - الخلفية الأساسية:      #FFFBF7
    - خلفية البطاقات:        #FFF8F0
@@ -156,6 +156,50 @@ a {
 .font-decorative {
   font-family: var(--font-deco);
   font-weight: 300;
+}
+
+/* تثبيت اتجاه الاسم الإنجليزي Spark Team داخل الواجهة العربية RTL */
+.brand-name-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transition: background-color var(--transition), transform 0.14s ease;
+}
+
+.quick-jump-link:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.section-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(255, 136, 17, 0.25);
 }
 
 .skip-link {
@@ -1697,6 +1741,78 @@ a {
   margin: 0;
   font-size: 0.88rem;
   color: var(--text-muted);
+}
+
+/* ----- قسم قائمة / شبكة جميع المواد القابلة للبحث والتصفية ----- */
+.directory-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.directory-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dir-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dir-meta-row {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.dir-courses-grid {
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+}
+
+.dir-course-card {
+  gap: 9px;
+}
+
+.dir-card-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dir-empty-state {
+  grid-column: 1 / -1;
+  padding: 32px 18px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dir-loading-state {
+  grid-column: 1 / -1;
+  padding: 36px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 /* ----- التذييل ----- */

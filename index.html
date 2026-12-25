@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FF8811">
-  <meta name="description" content="بوابة طلاب فريق سبارك الجامعي — الروابط اليومية السريعة، الخطط الدراسية التفاعلية، ومصادر المواد لهندسة الاتصالات وهندسة الطاقة الكهربائية وتكنولوجيا الطاقة الكهربائية.">
+  <meta name="description" content="Spark Team — منصة طلابية للروابط اليومية السريعة، الخطط الدراسية التفاعلية، وقائمة جميع المواد والمصادر الجامعية.">
+  <meta property="og:title" content="Spark Team">
+  <meta property="og:description" content="Spark Team — منصة طلابية للروابط اليومية السريعة، الخطط الدراسية التفاعلية، ومصادر المواد الجامعية.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="سبارك">
-  <title>بوابة طلاب سبارك</title>
+  <meta name="apple-mobile-web-app-title" content="Spark Team">
+  <title>Spark Team</title>
 
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
@@ -34,12 +36,12 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <div class="header-top-row">
-        <a href="#top" class="brand" aria-label="بوابة طلاب سبارك - الصفحة الرئيسية">
+        <a href="#top" class="brand" aria-label="Spark Team - الصفحة الرئيسية">
           <div class="logo-frame logo-frame--header">
-            <img src="assets/logo.png" alt="شعار فريق سبارك" class="logo-img" decoding="async">
+            <img src="assets/logo.png" alt="شعار Spark Team" class="logo-img" decoding="async">
           </div>
           <div class="brand-text">
-            <h1 class="brand-title">بوابة طلاب سبارك</h1>
+            <h1 class="brand-title"><span class="brand-name-ltr" dir="ltr">Spark Team</span></h1>
             <p class="brand-subtitle font-decorative">رفيقك الدراسي للخطط التفاعلية ومصادر المواد والروابط الجامعية</p>
           </div>
         </a>
@@ -104,8 +106,11 @@
   <main id="main-content" class="container main-content">
     <!-- رسالة ترحيبية خفيفة -->
     <div class="welcome-strip" aria-label="ترحيب">
-      <p class="welcome-text font-decorative">أهلاً بك يا هندسة — كل ما تحتاجه من روابط التسجيل والخطط الشجرية ومصادر المواد في متناول يدك.</p>
-      <span class="data-mode-badge" id="dataModeBadge" hidden>وضع المعاينة التجريبية</span>
+      <p class="welcome-text font-decorative">أهلاً بك يا هندسة في <span class="brand-name-ltr" dir="ltr">Spark Team</span> — كل ما تحتاجه من روابط التسجيل والخطط الشجرية ومصادر المواد في متناول يدك.</p>
+      <div class="welcome-actions">
+        <a href="#allCoursesSection" class="quick-jump-link">تصفّح جميع المواد</a>
+        <span class="data-mode-badge" id="dataModeBadge" hidden>وضع المعاينة التجريبية</span>
+      </div>
     </div>
 
     <!-- قسم الروابط اليومية السريعة -->
@@ -273,6 +278,50 @@
         </div>
       </div>
     </section>
+
+    <!-- قسم قائمة / شبكة جميع المواد القابلة للبحث والتصفية -->
+    <section class="section" id="allCoursesSection" aria-labelledby="allCoursesHeading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent-bar" aria-hidden="true"></span>
+          <h2 id="allCoursesHeading" class="section-title">جميع المواد الدراسية</h2>
+          <span class="section-count-badge" id="allCoursesCountBadge">0 مادة</span>
+        </div>
+        <p class="section-desc">قائمة شاملة تُقرأ مباشرة من قاعدة البيانات مع بحث فوري وتصفية حسب التخصص والمواد المشتركة — مثالية للهاتف</p>
+      </div>
+
+      <div class="directory-panel">
+        <div class="directory-controls">
+          <div class="dir-search-box" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="dirSearchInput"
+              class="search-input dir-search-input"
+              placeholder="ابحث داخل قائمة المواد (بالاسم، الاسم البديل، الفصل، أو الملاحظة)..."
+              autocomplete="off"
+              aria-label="البحث في جميع المواد الدراسية"
+            >
+            <button type="button" class="search-clear" id="dirSearchClear" aria-label="مسح بحث القائمة" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="list-filter-bar dir-filter-bar" id="dirFilterBar" role="group" aria-label="تصفية المواد حسب التخصص"></div>
+        </div>
+
+        <div class="dir-meta-row" id="dirMetaRow" aria-live="polite"></div>
+
+        <div class="courses-grid dir-courses-grid" id="dirCoursesGrid" aria-live="polite">
+          <!-- تُبنى ديناميكياً من Google Sheet عبر app.js -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- التذييل -->
@@ -280,10 +329,10 @@
     <div class="container footer-inner">
       <div class="footer-brand">
         <div class="logo-frame logo-frame--footer">
-          <img src="assets/logo.png" alt="شعار فريق سبارك" class="logo-img" decoding="async">
+          <img src="assets/logo.png" alt="شعار Spark Team" class="logo-img" decoding="async">
         </div>
         <div class="footer-copy">
-          <p class="footer-disclaimer">منصة طلابية مستقلة من تطوير فريق سبارك لمساعدة الطلاب وليست موقعاً رسمياً لإدارة الجامعة.</p>
+          <p class="footer-disclaimer"><span class="brand-name-ltr" dir="ltr">Spark Team</span> — منصة طلابية مستقلة لمساعدة الطلاب وليست موقعاً رسمياً لإدارة الجامعة.</p>
           <p class="footer-meta">
             <span id="lastUpdatedText">آخر تحديث للبيانات: --</span>
           </p>

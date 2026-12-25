@@ -1,28 +1,34 @@
 /* =========================================================
-   بوابة طلاب سبارك — المنطق الرئيسي (Vanilla JavaScript صافي)
+   Spark Team — المنطق الرئيسي (Vanilla JavaScript صافي)
    ========================================================= */
 
 /* ---------------------------------------------------------
    1) إعدادات الربط والتحكم (عدّل هذه القيم فقط عند الربط الحقيقي)
    --------------------------------------------------------- */
 
-// ضع false عند جاهزية روابط Google Sheet المنشورة بصيغة CSV
-const USE_MOCK_DATA = true;
+// تم تعطيل البيانات التجريبية للربط المباشر مع Google Sheet الحي
+const USE_MOCK_DATA = false;
 
 // يمكن تفعيل أداة رسم نقاط الضغط هنا أو بإضافة ?debug=1 لرابط الصفحة
 const DEBUG_HOTSPOTS = false;
 
-// روابط النشر CSV للقراءة فقط لكل تبويب من تبويبات Google Sheet الخمسة
-// (ملف ← مشاركة ← النشر على الويب ← اختر التبويب ← قيم مفصولة بفواصل CSV)
+// معرّف ملف Google Sheet الرئيسي وباني روابط تصدير CSV مع headers=1
+const SHEET_ID = "1uoyZUvgzh8_JhSXKa-VJaYvcjKDIrPnRX86vDqbiArY";
+
+function buildSheetCsvUrl(sheetName) {
+  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(sheetName)}`;
+}
+
+// روابط النشر CSV المباشرة لكل تبويب من تبويبات Google Sheet الخمسة
 const SHEET_CSV_URLS = {
-  daily: "",          // الأعمدة (3): الخدمة | الوصف / ملاحظة | الرابط URL
-  shared: "",         // الأعمدة (9): اسم المادة | الاسم بالخطط الأخرى / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
-  communications: "", // الأعمدة (9): اسم المادة | النوع / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
-  power: "",          // الأعمدة (9): اسم المادة | النوع / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
-  technology: ""      // الأعمدة (11): السنة / الفصل | اسم المادة | الساعات | ملاحظة / مشترك | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
+  daily: buildSheetCsvUrl("الروابط اليومية"),                       // الأعمدة (3): الخدمة | الوصف / ملاحظة | الرابط URL
+  shared: buildSheetCsvUrl("المواد المشتركة"),                      // الأعمدة (9): اسم المادة | الاسم بالخطط الأخرى / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
+  power: buildSheetCsvUrl("هندسة الطاقة الكهربائية"),               // الأعمدة (9): اسم المادة | النوع / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
+  communications: buildSheetCsvUrl("هندسة الاتصالات"),              // الأعمدة (9): اسم المادة | النوع / ملاحظة | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
+  technology: buildSheetCsvUrl("تكنولوجيا الطاقة الكهربائية")       // الأعمدة (11): السنة / الفصل | اسم المادة | الساعات | ملاحظة / مشترك | الكتاب | حل الكتاب | الشروحات | الملخصات والسلايدات | سنوات ميد | سنوات فاينل | روابط إضافية / ملاحظات
 };
 
-const CACHE_KEY = "spark_portal_data_v1";
+const CACHE_KEY = "spark_team_data_v2";
 const THEME_KEY = "spark_theme";
 
 /* ---------------------------------------------------------
@@ -292,6 +298,8 @@ const state = {
   activePlan: "communications",
   activeView: "interactive", // 'interactive' | 'list'
   activeFilter: "all",
+  dirFilter: "all", // 'all' | 'shared' | 'communications' | 'power' | 'technology'
+  dirQuery: "",
   data: null,
   lastUpdated: null,
   dataSource: "mock", // 'mock' | 'cache' | 'live'
@@ -859,6 +867,7 @@ function applyRawData(raw, timestamp, source) {
 
   renderDailyLinks();
   renderActivePlan();
+  renderAllCoursesDirectory();
   renderLastUpdated();
   refreshDebugSuggestions();
 
@@ -917,12 +926,39 @@ async function refreshData({ manual = false } = {}) {
     applyRawData(freshRaw, now, "live");
     if (manual) showToast("تم تحديث الروابط والمواد بنجاح ✓");
   } catch (err) {
+    if (!state.data) {
+      renderInitialErrorState();
+    }
     if (manual) {
-      showToast("تعذّر الاتصال بجداول البيانات — تم الإبقاء على آخر نسخة محفوظة.");
+      showToast("تعذّر الاتصال بجدول Google Sheet — تم الإبقاء على آخر نسخة محفوظة.");
     }
   } finally {
     if (btn) btn.classList.remove("is-loading");
   }
+}
+
+function renderInitialLoadingState() {
+  const dailyGrid = document.getElementById("dailyLinksGrid");
+  const dirGrid = document.getElementById("dirCoursesGrid");
+  const loadingHtml = `
+    <div class="dir-loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>جاري تحميل أحدث البيانات من Google Sheet...</span>
+    </div>`;
+  if (dailyGrid) dailyGrid.innerHTML = loadingHtml;
+  if (dirGrid) dirGrid.innerHTML = loadingHtml;
+}
+
+function renderInitialErrorState() {
+  const dailyGrid = document.getElementById("dailyLinksGrid");
+  const dirGrid = document.getElementById("dirCoursesGrid");
+  const errHtml = `
+    <div class="dir-empty-state">
+      <p>تعذّر تحميل البيانات من Google Sheet حالياً. تحقق من اتصال الإنترنت ثم أعد المحاولة.</p>
+      <button type="button" class="btn-primary" onclick="refreshData({ manual: true })">إعادة المحاولة</button>
+    </div>`;
+  if (dailyGrid) dailyGrid.innerHTML = errHtml;
+  if (dirGrid) dirGrid.innerHTML = errHtml;
 }
 
 /* ---------------------------------------------------------
@@ -1186,7 +1222,7 @@ function renderCourseList() {
     container.innerHTML = `
       <div class="modal-empty-state">
         <div class="modal-empty-icon">${ICONS.spark}</div>
-        <p class="modal-empty-text">جاري إضافة مواد هذه الخطة قريباً من فريق سبارك</p>
+        <p class="modal-empty-text">جاري إضافة مواد هذه الخطة قريباً من <span class="brand-name-ltr" dir="ltr">Spark Team</span></p>
       </div>`;
     return;
   }
@@ -1720,7 +1756,7 @@ function openCourseModal(course, triggerEl) {
     html += `
       <div class="modal-empty-state">
         <div class="modal-empty-icon">${ICONS.spark}</div>
-        <p class="modal-empty-text">جاري إضافة روابط ومصادر هذه المادة قريباً من فريق سبارك</p>
+        <p class="modal-empty-text">جاري إضافة روابط ومصادر هذه المادة قريباً من <span class="brand-name-ltr" dir="ltr">Spark Team</span></p>
         <p class="modal-empty-sub">نعمل باستمرار على تحديث البوابة بأحدث الشروحات والملخصات والسنوات.</p>
       </div>`;
   } else {
@@ -1928,6 +1964,170 @@ function initSearch() {
     if (!e.target.closest(".search-wrapper")) {
       hideResults();
     }
+  });
+}
+
+/* ---------------------------------------------------------
+   14-ب) قائمة / شبكة جميع المواد القابلة للبحث والتصفية
+   --------------------------------------------------------- */
+function getDirectoryCourses() {
+  if (!state.data) return [];
+  const buckets = [
+    { key: "shared", items: state.data.shared || [] },
+    { key: "communications", items: state.data.communications || [] },
+    { key: "power", items: state.data.power || [] },
+    { key: "technology", items: state.data.technology || [] }
+  ];
+  return buckets.flatMap((b) => b.items);
+}
+
+function renderAllCoursesDirectory() {
+  const grid = document.getElementById("dirCoursesGrid");
+  const filterBar = document.getElementById("dirFilterBar");
+  const metaRow = document.getElementById("dirMetaRow");
+  const countBadge = document.getElementById("allCoursesCountBadge");
+  if (!grid || !filterBar || !state.data) return;
+
+  const counts = {
+    all: getDirectoryCourses().length,
+    shared: (state.data.shared || []).length,
+    power: (state.data.power || []).length,
+    communications: (state.data.communications || []).length,
+    technology: (state.data.technology || []).length
+  };
+
+  if (countBadge) {
+    countBadge.textContent = `${counts.all} مادة`;
+  }
+
+  const filters = [
+    { key: "all", label: "الكل" },
+    { key: "shared", label: "المواد المشتركة" },
+    { key: "power", label: "هندسة الطاقة الكهربائية" },
+    { key: "communications", label: "هندسة الاتصالات" },
+    { key: "technology", label: "تكنولوجيا الطاقة الكهربائية" }
+  ];
+
+  filterBar.innerHTML = filters
+    .map(
+      (f) =>
+        `<button type="button" class="filter-chip ${state.dirFilter === f.key ? "is-active" : ""}" data-dir-filter="${f.key}">${escapeHtml(f.label)} (${counts[f.key] || 0})</button>`
+    )
+    .join("");
+
+  filterBar.querySelectorAll(".filter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.dirFilter = chip.dataset.dirFilter;
+      renderAllCoursesDirectory();
+    });
+  });
+
+  // تطبيق التصفية حسب التخصص والبحث الفوري
+  let list = state.dirFilter === "all"
+    ? getDirectoryCourses()
+    : (state.data[state.dirFilter] || []);
+
+  const rawQ = safeTrim(state.dirQuery);
+  if (rawQ) {
+    const q = normalizeArabic(rawQ);
+    const terms = q.split(" ").filter(Boolean);
+    list = list.filter((c) => {
+      const haystack = [
+        normalizeArabic(c.name),
+        normalizeArabic(c.note),
+        normalizeArabic(c.semester),
+        normalizeArabic(c.category),
+        normalizeArabic(c.planTitle),
+        ...(c.aliases || []).map(normalizeArabic)
+      ].join(" ");
+      return terms.every((t) => haystack.includes(t));
+    });
+  }
+
+  if (metaRow) {
+    metaRow.textContent = rawQ
+      ? `عرض ${list.length} نتيجة مطابقة لـ "${rawQ}"`
+      : `عرض ${list.length} مادة${state.dirFilter === "all" ? " من جميع التخصصات والمواد المشتركة" : ""}`;
+  }
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="dir-empty-state">
+        <p>${rawQ ? `لا توجد مواد مطابقة لعبارة "${escapeHtml(rawQ)}" ضمن التصفية الحالية.` : "لا توجد مواد متاحة حالياً في هذا القسم."}</p>
+        ${rawQ ? `<button type="button" class="btn-secondary" id="dirResetSearchBtn">مسح البحث</button>` : ""}
+      </div>`;
+    document.getElementById("dirResetSearchBtn")?.addEventListener("click", () => {
+      const input = document.getElementById("dirSearchInput");
+      const clearBtn = document.getElementById("dirSearchClear");
+      state.dirQuery = "";
+      if (input) input.value = "";
+      if (clearBtn) clearBtn.hidden = true;
+      renderAllCoursesDirectory();
+    });
+    return;
+  }
+
+  grid.innerHTML = list
+    .map((c, idx) => {
+      const resCount = countCourseResources(c);
+      const countLabel =
+        resCount > 0
+          ? `<span class="badge badge--success">${resCount} ${resCount === 1 ? "مصدر" : resCount === 2 ? "مصدران" : "مصادر"}</span>`
+          : `<span class="badge badge--neutral">قريباً</span>`;
+      const hoursBadge = c.hours
+        ? `<span class="badge badge--neutral">${escapeHtml(c.hours)} ساعات</span>`
+        : "";
+      const subParts = [];
+      if (c.semester) subParts.push(c.semester);
+      if (c.note) subParts.push(c.note);
+      const noteHtml = subParts.length
+        ? `<p class="course-card-note">${escapeHtml(subParts.join(" — "))}</p>`
+        : "";
+      const sharedTag = c.inheritedFromShared
+        ? `<span class="badge badge--neutral">مشترك</span>`
+        : "";
+
+      return `
+        <button type="button" class="course-card dir-course-card" data-dir-idx="${idx}">
+          <div class="dir-card-top">
+            <span class="badge badge--accent">${escapeHtml(c.planTitle)}</span>
+            ${hoursBadge || sharedTag}
+          </div>
+          <span class="course-card-name">${escapeHtml(c.name)}</span>
+          ${noteHtml}
+          <div class="course-card-footer">
+            <span class="course-card-note">${resCount > 0 ? "اضغط لعرض المصادر" : "سيُضاف قريباً"}</span>
+            ${countLabel}
+          </div>
+        </button>`;
+    })
+    .join("");
+
+  grid.querySelectorAll(".dir-course-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const course = list[Number(card.dataset.dirIdx)];
+      if (course) openCourseModal(course, card);
+    });
+  });
+}
+
+function initDirectorySearch() {
+  const input = document.getElementById("dirSearchInput");
+  const clearBtn = document.getElementById("dirSearchClear");
+  if (!input || !clearBtn) return;
+
+  input.addEventListener("input", () => {
+    state.dirQuery = input.value;
+    clearBtn.hidden = !input.value.trim();
+    renderAllCoursesDirectory();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    state.dirQuery = "";
+    clearBtn.hidden = true;
+    renderAllCoursesDirectory();
+    input.focus();
   });
 }
 
@@ -2197,17 +2397,18 @@ function bootstrap() {
   initThemeToggle();
   initImageViewer();
   initSearch();
+  initDirectorySearch();
   initEvents();
   initDebugTool();
   registerServiceWorkerSafely();
 
-  // عرض فوري لأحدث نسخة محفوظة إن وجدت (أو البيانات التجريبية في وضع المعاينة)
+  // عرض فوري لأحدث نسخة محفوظة إن وجدت، مع تحديث حي من Google Sheet في الخلفية
   if (!USE_MOCK_DATA && hasValidSheetUrls()) {
     const cached = loadCache();
     if (cached) {
       applyRawData(cached.raw, cached.timestamp, "cache");
     } else {
-      applyRawData(MOCK_RAW_DATA, Date.now(), "mock");
+      renderInitialLoadingState();
     }
     refreshData({ manual: false });
   } else {
