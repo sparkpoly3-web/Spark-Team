@@ -108,7 +108,6 @@
     <div class="welcome-strip" aria-label="ترحيب">
       <p class="welcome-text font-decorative">أهلاً بك يا هندسة في <span class="brand-name-ltr" dir="ltr">Spark Team</span> — كل ما تحتاجه من روابط التسجيل والخطط الشجرية ومصادر المواد في متناول يدك.</p>
       <div class="welcome-actions">
-        <a href="#allCoursesSection" class="quick-jump-link">تصفّح جميع المواد</a>
         <span class="data-mode-badge" id="dataModeBadge" hidden>وضع المعاينة التجريبية</span>
       </div>
     </div>
@@ -275,50 +274,6 @@
           <div class="courses-container" id="coursesContainer">
             <!-- تُبنى ديناميكياً عبر app.js -->
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- قسم قائمة / شبكة جميع المواد القابلة للبحث والتصفية -->
-    <section class="section" id="allCoursesSection" aria-labelledby="allCoursesHeading">
-      <div class="section-header">
-        <div class="section-title-group">
-          <span class="section-accent-bar" aria-hidden="true"></span>
-          <h2 id="allCoursesHeading" class="section-title">جميع المواد الدراسية</h2>
-          <span class="section-count-badge" id="allCoursesCountBadge">0 مادة</span>
-        </div>
-        <p class="section-desc">قائمة شاملة تُقرأ مباشرة من قاعدة البيانات مع بحث فوري وتصفية حسب التخصص والمواد المشتركة — مثالية للهاتف</p>
-      </div>
-
-      <div class="directory-panel">
-        <div class="directory-controls">
-          <div class="dir-search-box" role="search">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-            <input
-              type="search"
-              id="dirSearchInput"
-              class="search-input dir-search-input"
-              placeholder="ابحث داخل قائمة المواد (بالاسم، الاسم البديل، الفصل، أو الملاحظة)..."
-              autocomplete="off"
-              aria-label="البحث في جميع المواد الدراسية"
-            >
-            <button type="button" class="search-clear" id="dirSearchClear" aria-label="مسح بحث القائمة" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="list-filter-bar dir-filter-bar" id="dirFilterBar" role="group" aria-label="تصفية المواد حسب التخصص"></div>
-        </div>
-
-        <div class="dir-meta-row" id="dirMetaRow" aria-live="polite"></div>
-
-        <div class="courses-grid dir-courses-grid" id="dirCoursesGrid" aria-live="polite">
-          <!-- تُبنى ديناميكياً من Google Sheet عبر app.js -->
         </div>
       </div>
     </section>
