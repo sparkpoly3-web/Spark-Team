@@ -1,0 +1,21 @@
+{
+  "name": "بوابة طلاب سبارك",
+  "short_name": "سبارك",
+  "description": "بوابة طلاب فريق سبارك الجامعي للروابط اليومية والخطط الدراسية التفاعلية ومصادر المواد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#FF8811",
+  "background_color": "#FFFBF7",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

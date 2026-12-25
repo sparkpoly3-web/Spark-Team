@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FF8811">
+  <meta name="description" content="بوابة طلاب فريق سبارك الجامعي — الروابط اليومية السريعة، الخطط الدراسية التفاعلية، ومصادر المواد لهندسة الاتصالات وهندسة الطاقة الكهربائية وتكنولوجيا الطاقة الكهربائية.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="سبارك">
+  <title>بوابة طلاب سبارك</title>
+
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('spark_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">انتقل إلى المحتوى الرئيسي</a>
+
+  <!-- الرأس -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <div class="header-top-row">
+        <a href="#top" class="brand" aria-label="بوابة طلاب سبارك - الصفحة الرئيسية">
+          <div class="logo-frame logo-frame--header">
+            <img src="assets/logo.png" alt="شعار فريق سبارك" class="logo-img" decoding="async">
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">بوابة طلاب سبارك</h1>
+            <p class="brand-subtitle font-decorative">رفيقك الدراسي للخطط التفاعلية ومصادر المواد والروابط الجامعية</p>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn refresh-btn" id="refreshBtn" title="تحديث الروابط والبيانات" aria-label="تحديث الروابط والبيانات">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span class="btn-label">تحديث</span>
+          </button>
+
+          <button type="button" class="icon-btn theme-btn" id="themeToggle" title="التبديل بين الوضع الفاتح والداكن" aria-label="التبديل بين الوضع الفاتح والداكن" aria-pressed="false">
+            <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/><path d="M12 20v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/><path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span class="btn-label theme-label">الوضع الداكن</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط البحث الفوري -->
+      <div class="search-wrapper" role="search">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            type="search"
+            id="courseSearch"
+            class="search-input"
+            placeholder="ابحث عن أي مادة بالاسم أو الاسم البديل (مثال: دوائر، كالكولاس، عسكرية، اتصالات)..."
+            autocomplete="off"
+            aria-label="البحث الفوري عن المواد"
+            aria-autocomplete="list"
+            aria-controls="searchResults"
+            aria-expanded="false"
+          >
+          <button type="button" class="search-clear" id="searchClear" aria-label="مسح البحث" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="search-results" id="searchResults" role="listbox" aria-label="نتائج البحث" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <!-- رسالة ترحيبية خفيفة -->
+    <div class="welcome-strip" aria-label="ترحيب">
+      <p class="welcome-text font-decorative">أهلاً بك يا هندسة — كل ما تحتاجه من روابط التسجيل والخطط الشجرية ومصادر المواد في متناول يدك.</p>
+      <span class="data-mode-badge" id="dataModeBadge" hidden>وضع المعاينة التجريبية</span>
+    </div>
+
+    <!-- قسم الروابط اليومية السريعة -->
+    <section class="section" aria-labelledby="dailyLinksHeading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent-bar" aria-hidden="true"></span>
+          <h2 id="dailyLinksHeading" class="section-title">الروابط اليومية السريعة</h2>
+        </div>
+        <p class="section-desc">تفتح جميع الروابط الجامعية في تبويب جديد مع الحفاظ على البروتوكول الأصلي للخوادم</p>
+      </div>
+
+      <div class="daily-grid" id="dailyLinksGrid" aria-live="polite">
+        <!-- تُبنى ديناميكياً عبر app.js -->
+      </div>
+    </section>
+
+    <!-- قسم الخطط الدراسية -->
+    <section class="section" id="plansSection" aria-labelledby="plansHeading">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent-bar" aria-hidden="true"></span>
+          <h2 id="plansHeading" class="section-title">الخطط الدراسية</h2>
+        </div>
+        <p class="section-desc">اختر تخصصك ثم اضغط على أي مادة من الخطة التفاعلية أو من القائمة لفتح مصادرها</p>
+      </div>
+
+      <!-- تبويبات التخصصات الثلاثة -->
+      <div class="plan-tabs" role="tablist" aria-label="اختر التخصص">
+        <button type="button" role="tab" class="plan-tab is-active" id="tab-communications" data-plan="communications" aria-selected="true" aria-controls="planPanel">
+          <span class="plan-tab-title">هندسة الاتصالات</span>
+          <span class="plan-tab-meta">خطة بكالوريوس</span>
+        </button>
+
+        <button type="button" role="tab" class="plan-tab" id="tab-power" data-plan="power" aria-selected="false" aria-controls="planPanel">
+          <span class="plan-tab-title">هندسة الطاقة الكهربائية</span>
+          <span class="plan-tab-meta">خطة بكالوريوس</span>
+        </button>
+
+        <button type="button" role="tab" class="plan-tab" id="tab-technology" data-plan="technology" aria-selected="false" aria-controls="planPanel">
+          <span class="plan-tab-title">تكنولوجيا الطاقة الكهربائية</span>
+          <span class="plan-tab-meta">تقني - خطة 2026</span>
+        </button>
+      </div>
+
+      <!-- لوحة الخطة النشطة -->
+      <div class="plan-panel" id="planPanel" role="tabpanel" aria-labelledby="tab-communications">
+        <!-- شريط التبديل بين العرض التفاعلي والقائمة -->
+        <div class="plan-toolbar">
+          <div class="view-switcher" role="group" aria-label="طريقة عرض الخطة">
+            <button type="button" class="view-btn is-active" id="viewInteractiveBtn" data-view="interactive" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <span>عرض الخطة بالصورة التفاعلية</span>
+            </button>
+
+            <button type="button" class="view-btn" id="viewListBtn" data-view="list" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" x2="21" y1="6" y2="6"/>
+                <line x1="8" x2="21" y1="12" y2="12"/>
+                <line x1="8" x2="21" y1="18" y2="18"/>
+                <line x1="3" x2="3.01" y1="6" y2="6"/>
+                <line x1="3" x2="3.01" y1="12" y2="12"/>
+                <line x1="3" x2="3.01" y1="18" y2="18"/>
+              </svg>
+              <span>عرض قائمة المواد</span>
+            </button>
+          </div>
+
+          <div class="plan-summary-chip" id="planSummaryChip"></div>
+        </div>
+
+        <!-- أداة ضبط نقاط الضغط المخفية (تعمل مع ?debug=1 أو DEBUG_HOTSPOTS) -->
+        <div class="debug-panel" id="debugPanel" hidden>
+          <div class="debug-header">
+            <div class="debug-title-row">
+              <span class="debug-badge">وضع ضبط الإحداثيات</span>
+              <span class="debug-hint">ارسم مستطيلاً فوق أي مادة على الصورة لاستخراج إحداثياتها بنسبة مئوية</span>
+            </div>
+            <div class="debug-controls">
+              <button type="button" class="debug-mode-btn is-active" id="debugDrawBtn">وضع الرسم</button>
+              <button type="button" class="debug-mode-btn" id="debugPanBtn">وضع السحب والتكبير</button>
+              <button type="button" class="debug-action-btn" id="debugUndoBtn">تراجع</button>
+              <button type="button" class="debug-action-btn" id="debugClearBtn">مسح المرسوم</button>
+              <button type="button" class="debug-copy-btn" id="debugCopyBtn">نسخ الكود</button>
+            </div>
+          </div>
+
+          <div class="debug-output-wrap">
+            <textarea id="debugOutput" class="debug-output" readonly rows="4" dir="auto" placeholder="ارسم مستطيلاً فوق أي مادة ليظهر الكود الجاهز للصقه في hotspots.js"></textarea>
+          </div>
+        </div>
+
+        <!-- عرض الصورة التفاعلية -->
+        <div class="interactive-view" id="interactiveView">
+          <div class="viewer-controls" aria-label="أدوات التحكم في الصورة">
+            <div class="zoom-controls">
+              <button type="button" class="ctrl-btn" id="zoomInBtn" title="تكبير" aria-label="تكبير الصورة">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/>
+                  <line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>
+                </svg>
+              </button>
+              <span class="zoom-readout" id="zoomReadout" dir="ltr">100%</span>
+              <button type="button" class="ctrl-btn" id="zoomOutBtn" title="تصغير" aria-label="تصغير الصورة">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/>
+                  <line x1="8" x2="14" y1="11" y2="11"/>
+                </svg>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-btn--text" id="zoomResetBtn" title="إعادة ضبط العرض">إعادة ضبط</button>
+            </div>
+
+            <div class="viewer-right-tools">
+              <span class="hotspot-count-hint" id="hotspotCountHint"></span>
+              <button type="button" class="ctrl-btn ctrl-btn--text" id="fullscreenBtn" title="عرض بملء الشاشة" aria-label="عرض بملء الشاشة">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+                  <path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <span class="hide-xs">ملء الشاشة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="plan-viewport" id="planViewport" tabindex="0" aria-label="عارض صورة الخطة الدراسية التفاعلي">
+            <div class="plan-stage" id="planStage">
+              <img
+                id="planImage"
+                class="plan-image"
+                src="assets/plan-communications.png"
+                alt="الخطة الشجرية لتخصص هندسة الاتصالات"
+                draggable="false"
+                decoding="async"
+              >
+              <div class="hotspot-layer" id="hotspotLayer"></div>
+              <div class="debug-draw-rect" id="debugDrawRect" hidden></div>
+            </div>
+
+            <div class="viewer-loader" id="viewerLoader" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>جاري تحميل صورة الخطة...</span>
+            </div>
+
+            <div class="viewer-error" id="viewerError" hidden>
+              <p>تعذّر تحميل صورة هذه الخطة حالياً.</p>
+              <button type="button" class="btn-secondary" id="switchToListFallback">التبديل إلى عرض قائمة المواد</button>
+            </div>
+          </div>
+
+          <p class="viewer-tip">
+            <span>تلميح: استخدم أزرار <strong>+ / -</strong> للتكبير واسحب بالماوس أو الإصبع للتنقل فوق الخطة، واضغط على أي مربع مادة مظلل لفتح مصادرها.</span>
+          </p>
+        </div>
+
+        <!-- عرض قائمة المواد -->
+        <div class="list-view" id="listView" hidden>
+          <div class="list-filter-bar" id="listFilterBar" role="group" aria-label="تصفية المواد"></div>
+          <div class="courses-container" id="coursesContainer">
+            <!-- تُبنى ديناميكياً عبر app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- التذييل -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="logo-frame logo-frame--footer">
+          <img src="assets/logo.png" alt="شعار فريق سبارك" class="logo-img" decoding="async">
+        </div>
+        <div class="footer-copy">
+          <p class="footer-disclaimer">منصة طلابية مستقلة من تطوير فريق سبارك لمساعدة الطلاب وليست موقعاً رسمياً لإدارة الجامعة.</p>
+          <p class="footer-meta">
+            <span id="lastUpdatedText">آخر تحديث للبيانات: --</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- نافذة المادة المنبثقة (Modal) -->
+  <div class="modal-backdrop" id="courseModal" role="dialog" aria-modal="true" aria-labelledby="modalCourseTitle" hidden>
+    <div class="modal-card" role="document">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h3 class="modal-title" id="modalCourseTitle">اسم المادة</h3>
+          <p class="modal-note" id="modalCourseNote" hidden></p>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="إغلاق النافذة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modalBody">
+        <!-- أزرار الموارد أو رسالة "قريباً" -->
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إدخال اسم المادة عند الرسم في وضع Debug -->
+  <div class="modal-backdrop" id="debugNameModal" role="dialog" aria-modal="true" aria-labelledby="debugModalTitle" hidden>
+    <div class="modal-card modal-card--compact" role="document">
+      <div class="modal-header">
+        <h3 class="modal-title" id="debugModalTitle">تسمية نقطة الضغط الجديدة</h3>
+        <button type="button" class="modal-close" id="debugModalCancelX" aria-label="إلغاء">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="debugNameForm" class="modal-body">
+        <p class="debug-coords-preview" id="debugCoordsPreview" dir="ltr"></p>
+        <label for="debugCourseNameInput" class="debug-field-label">اسم المادة (اختر من القائمة أو اكتب الاسم مطابقاً للشيت):</label>
+        <input type="text" id="debugCourseNameInput" class="debug-text-input" list="debugCourseSuggestions" required placeholder="مثال: التفاضل والتكامل 1">
+        <datalist id="debugCourseSuggestions"></datalist>
+        <div class="debug-modal-actions">
+          <button type="submit" class="btn-primary">إضافة النقطة</button>
+          <button type="button" class="btn-secondary" id="debugModalCancelBtn">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق صغير (Toast) -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ملف إحداثيات مناطق الضغط المنفصل ثم منطق التطبيق -->
+  <script src="hotspots.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
