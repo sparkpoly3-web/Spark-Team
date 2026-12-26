@@ -993,54 +993,46 @@ function renderDailyLinks() {
     .map((card) => {
       const iconSvg = ICONS[card.icon] || ICONS.link;
       if (card.type === "portal") {
-        const btns = card.servers
+        const primaryUrl = card.servers?.[0]?.url || "#";
+        const btns = (card.servers || [])
           .map(
             (srv, idx) => `
-            <a class="daily-link-btn ${idx === 0 ? "daily-link-btn--primary" : ""}"
+            <a class="daily-server-pill ${idx === 0 ? "is-primary" : ""}"
                href="${escapeHtml(srv.url)}"
                target="_blank"
-               rel="noopener noreferrer">
-              <span>
-                ${escapeHtml(srv.label)}
-                <span class="daily-link-sub">${escapeHtml(srv.desc)}</span>
-              </span>
-              ${ICONS.external}
+               rel="noopener noreferrer"
+               title="${escapeHtml(srv.desc || srv.label)}">
+              ${escapeHtml(srv.label)}
             </a>`
           )
           .join("");
 
         return `
-          <article class="daily-card daily-card--portal">
-            <div class="daily-card-head">
-              <div class="daily-icon-wrap">${iconSvg}</div>
-              <div class="daily-card-info">
-                <h3 class="daily-card-title">${escapeHtml(card.title)}</h3>
-                <p class="daily-card-desc">${escapeHtml(card.desc)}</p>
-              </div>
-            </div>
-            <div class="daily-card-actions">${btns}</div>
-          </article>`;
+          <div class="daily-tile daily-tile--portal">
+            <a class="daily-tile-box"
+               href="${escapeHtml(primaryUrl)}"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="${escapeHtml(card.title)}"
+               title="${escapeHtml(card.desc || card.title)}">
+              ${iconSvg}
+            </a>
+            <span class="daily-tile-label">${escapeHtml(card.title)}</span>
+            <div class="daily-portal-servers">${btns}</div>
+          </div>`;
       }
 
       return `
-        <article class="daily-card">
-          <div class="daily-card-head">
-            <div class="daily-icon-wrap">${iconSvg}</div>
-            <div class="daily-card-info">
-              <h3 class="daily-card-title">${escapeHtml(card.title)}</h3>
-              <p class="daily-card-desc">${escapeHtml(card.desc)}</p>
-            </div>
-          </div>
-          <div class="daily-card-actions">
-            <a class="daily-link-btn"
-               href="${escapeHtml(card.url)}"
-               target="_blank"
-               rel="noopener noreferrer">
-              <span>فتح الخدمة</span>
-              ${ICONS.external}
-            </a>
-          </div>
-        </article>`;
+        <div class="daily-tile">
+          <a class="daily-tile-link"
+             href="${escapeHtml(card.url)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             title="${escapeHtml(card.desc || card.title)}">
+            <span class="daily-tile-box">${iconSvg}</span>
+            <span class="daily-tile-label">${escapeHtml(card.title)}</span>
+          </a>
+        </div>`;
     })
     .join("");
 }
