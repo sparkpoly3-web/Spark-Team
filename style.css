@@ -992,7 +992,9 @@ a {
 
 .hotspot-btn {
   position: absolute;
+  box-sizing: border-box;
   padding: 0;
+  margin: 0;
   border: 2px solid transparent;
   border-radius: 14%;
   background: transparent;
@@ -1001,11 +1003,15 @@ a {
   transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
+.hotspot-btn.is-pill {
+  border-radius: 9999px;
+}
+
 .hotspot-btn:hover,
 .hotspot-btn:focus-visible {
-  background: rgba(255, 136, 17, 0.22);
+  background: rgba(255, 136, 17, 0.14);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 136, 17, 0.25);
+  box-shadow: 0 0 0 2px rgba(255, 136, 17, 0.28);
   outline: none;
   z-index: 4;
 }

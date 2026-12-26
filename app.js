@@ -1201,7 +1201,12 @@ function renderHotspots() {
     if (h.x < 18) edgeClasses.push("tooltip-left");
     else if (h.x + h.w > 82) edgeClasses.push("tooltip-right");
     if (h.y < 14) edgeClasses.push("tooltip-bottom");
-    btn.className = ["hotspot-btn", h.isNew ? "is-new-hotspot" : "", ...edgeClasses].filter(Boolean).join(" ");
+    btn.className = [
+      "hotspot-btn",
+      state.activePlan === "communications" ? "is-pill" : "",
+      h.isNew ? "is-new-hotspot" : "",
+      ...edgeClasses
+    ].filter(Boolean).join(" ");
     btn.style.left = `${h.x}%`;
     btn.style.top = `${h.y}%`;
     btn.style.width = `${h.w}%`;
