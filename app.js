@@ -508,7 +508,12 @@ function extractAliases(noteText) {
     .replace(/^(الاسم البديل|الأسماء البديلة|مشترك|ملاحظة|الاسم بالخطط الأخرى)\s*[:\-–]\s*/i, "");
   return cleaned
     .split(/[\/،,;|\n\r]+|\s+أو\s+|\s+او\s+/)
-    .map((part) => safeTrim(part).replace(/[()]/g, "").trim())
+    .map((part) =>
+      safeTrim(part)
+        .replace(/[()]/g, "")
+        .replace(/^(?:في|بـ|ب)\s*(?:الطاقة|الاتصالات|التكنولوجيا|الخطط\s*الأخرى)\s*[:\-–]?\s*/i, "")
+        .trim()
+    )
     .filter((part) => part.length >= 2 && normalizeArabic(part) !== "مشترك" && normalizeArabic(part) !== "متطلب جامعه");
 }
 
@@ -1355,11 +1360,11 @@ function resolveCourseYearGroup(planId, course) {
       const yearPart = sem.split("/")[0].trim();
       if (yearPart) return yearPart;
     }
-    return "مواد أخرى / مشتركة";
+    return null;
   }
 
   const mapping = COURSE_YEAR_MAPPING[planId];
-  if (!mapping) return "مواد أخرى / مشتركة";
+  if (!mapping) return null;
 
   const candidateKeys = [course.name, ...(course.aliases || [])]
     .map((v) => normalizeArabic(v))
@@ -1371,7 +1376,7 @@ function resolveCourseYearGroup(planId, course) {
       return bucket.label;
     }
   }
-  return "مواد أخرى / مشتركة";
+  return null;
 }
 
 function getMergedPlanCourses(planId) {
@@ -1427,11 +1432,8 @@ function renderCourseList() {
 
   const orderedLabels =
     planId === "technology"
-      ? ["السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "مواد أخرى / مشتركة"]
-      : [
-          ...(COURSE_YEAR_MAPPING[planId] || []).map((b) => b.label),
-          "مواد أخرى / مشتركة"
-        ];
+      ? ["السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة"]
+      : (COURSE_YEAR_MAPPING[planId] || []).map((b) => b.label);
 
   const groups = new Map();
   for (const lbl of orderedLabels) {
@@ -1440,11 +1442,13 @@ function renderCourseList() {
 
   for (const c of courses) {
     const gKey = resolveCourseYearGroup(planId, c);
+    if (!gKey) continue;
     if (!groups.has(gKey)) groups.set(gKey, []);
     groups.get(gKey).push(c);
   }
 
   const groupOrder = [...groups.keys()].filter((k) => (groups.get(k) || []).length > 0);
+  const totalAssignedCourses = groupOrder.reduce((sum, k) => sum + (groups.get(k) || []).length, 0);
 
   if (state.activeFilter !== "all" && !groupOrder.includes(state.activeFilter)) {
     state.activeFilter = "all";
@@ -1453,7 +1457,7 @@ function renderCourseList() {
   // أزرار التصفية السريعة
   if (groupOrder.length > 1) {
     filterBar.innerHTML = [
-      `<button type="button" class="filter-chip ${state.activeFilter === "all" ? "is-active" : ""}" data-filter="all">الكل (${courses.length})</button>`,
+      `<button type="button" class="filter-chip ${state.activeFilter === "all" ? "is-active" : ""}" data-filter="all">الكل (${totalAssignedCourses})</button>`,
       ...groupOrder.map(
         (g) =>
           `<button type="button" class="filter-chip ${state.activeFilter === g ? "is-active" : ""}" data-filter="${escapeHtml(g)}">${escapeHtml(g)} (${groups.get(g).length})</button>`

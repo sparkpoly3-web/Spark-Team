@@ -6,7 +6,7 @@
    - لا يكسر التطبيق أبداً عند الفتح المحلي أو عند غياب الخادم
    ========================================================= */
 
-const CACHE_VERSION = 'spark-team-v14';
+const CACHE_VERSION = 'spark-team-v15';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
