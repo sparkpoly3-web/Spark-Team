@@ -1056,11 +1056,20 @@ function getPlanHotspots(planId) {
   return [...base, ...added];
 }
 
-function findCourseByNameInPlan(planId, name) {
+function findCourseByNameInPlan(planId, name, semester) {
   if (!state.data || !name) return null;
   const target = normalizeArabic(name);
+  const targetSem = semester ? normalizeArabic(semester) : "";
   const planCourses = state.data[planId] || [];
   const sharedCourses = state.data.shared || [];
+
+  // 0) مطابقة تامة بالاسم + السنة/الفصل (لتمييز المواد المتشابهة مثل المشروع التطبيقي)
+  if (targetSem) {
+    const exactWithSem = planCourses.find(
+      (c) => normalizeArabic(c.name) === target && normalizeArabic(c.semester || "") === targetSem
+    );
+    if (exactWithSem) return exactWithSem;
+  }
 
   // 1) مطابقة تامة بالاسم في التخصص
   let found = planCourses.find((c) => normalizeArabic(c.name) === target);
@@ -1204,6 +1213,7 @@ function renderHotspots() {
     btn.className = [
       "hotspot-btn",
       state.activePlan === "communications" || state.activePlan === "power" ? "is-pill" : "",
+      state.activePlan === "technology" ? "is-rect" : "",
       h.isNew ? "is-new-hotspot" : "",
       ...edgeClasses
     ].filter(Boolean).join(" ");
@@ -1223,7 +1233,7 @@ function renderHotspots() {
         ev.preventDefault();
         return;
       }
-      const course = findCourseByNameInPlan(state.activePlan, h.name);
+      const course = findCourseByNameInPlan(state.activePlan, h.name, h.semester);
       if (course) openCourseModal(course, btn);
     });
     layer.appendChild(btn);

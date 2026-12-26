@@ -961,11 +961,26 @@ a {
 
 .plan-viewport:fullscreen,
 .plan-viewport:-webkit-full-screen {
+  width: 100%;
   max-height: none;
   height: 100vh;
   border-radius: 0;
   border: none;
   background: var(--viewer-bg);
+}
+
+/* على شاشات اللابتوب وسطح المكتب: احتواء الخطة كاملة داخل ارتفاع الشاشة دون قصّ أو إزاحة للـ Hotspots */
+@media (min-width: 1024px) {
+  .plan-viewport:not(:fullscreen):not(:-webkit-full-screen) {
+    width: min(100%, calc((100vh - 160px) * 1.4143));
+    width: min(100%, calc((100dvh - 160px) * 1.4143));
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100vh - 160px);
+    max-height: calc(100dvh - 160px);
+    aspect-ratio: 1.4143 / 1;
+    margin-inline: auto;
+  }
 }
 
 .plan-stage {
@@ -1005,6 +1020,10 @@ a {
 
 .hotspot-btn.is-pill {
   border-radius: 9999px;
+}
+
+.hotspot-btn.is-rect {
+  border-radius: 0;
 }
 
 .hotspot-btn:hover,
