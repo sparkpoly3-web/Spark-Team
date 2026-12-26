@@ -1238,12 +1238,183 @@ function parseHoursNumber(hoursStr) {
   return m ? parseFloat(m[0]) : 0;
 }
 
+// ربط محلي لأسماء المواد بالسنوات الدراسية (لتخصصَي الطاقة والاتصالات دون تعديل Google Sheet)
+const COURSE_YEAR_MAPPING = {
+  power: [
+    {
+      label: "السنة الأولى",
+      courses: [
+        "مهارات الحاسوب", "البرمجة للمهندسين", "عربي تطبيقي", "ابتكار وريادة",
+        "تربية وطنية", "الكيمياء العامة", "فيزياء 1", "مختبر فيزياء 1",
+        "فيزياء 2", "التفاضل والتكامل 1", "التفاضل والتكامل 2",
+        "انجليزي 1", "انجليزي 2", "مشغل هندسي"
+      ]
+    },
+    {
+      label: "السنة الثانية",
+      courses: [
+        "رسم هندسي", "تصميم المنطق الرقمي", "أنظمة المعالجة الدقيقة",
+        "مختبر تصميم المنطق الرقمي", "مختبر الكيمياء", "دوائر كهربائية 1",
+        "دوائر كهربائية 2", "مختبر دوائر كهربائية 1", "الكترونيات 1",
+        "كهرو مغناطيسية 1", "معادلات تفاضلية 1", "جبر خطي",
+        "تقنيات عددية", "احصاء واحتمالات"
+      ]
+    },
+    {
+      label: "السنة الثالثة",
+      courses: [
+        "كتابة فنية", "آلات كهربائية 1", "آلات كهربائية 2", "قياسات كهربائية",
+        "الكترونيات القدرة", "مختبر الكترونيات", "الكترونيات 2", "أنظمة تحكم",
+        "أنظمة واشارات", "معالجة الاشارة", "اتصالات وتراسل بيانات",
+        "مختبر أنظمة المعالجة الدقيقة"
+      ]
+    },
+    {
+      label: "السنة الرابعة",
+      courses: [
+        "تحليل انظمة القوى 1", "تحليل انظمة القوى 2", "مختبر أنظمة القوى",
+        "مختبر آلات كهربائية 1", "مختبر الكترونيات القدرة", "حماية أنظمة القوى",
+        "مختبر حماية أنظمة القوى", "انظمة النقل والتوزيع", "انظمة التمديدات",
+        "مختبر أنظمة التمديدات", "أنظمة طاقة متجددة", "مختبر أنظمة تحكم",
+        "مختبر اتصالات وتراسل بيانات", "اقتصاد هندسي"
+      ]
+    },
+    {
+      label: "السنة الخامسة",
+      courses: [
+        "مشروع 1", "مشروع 2", "تدريب ميداني", "علوم عسكرية",
+        "متطلب جامعة اختياري", "وثوقية انظمة القوى", "هندسة الضغط العالي"
+      ]
+    },
+    {
+      label: "متطلب تخصص اختياري",
+      courses: [
+        "القيادة الكهربائية", "شبكات الطاقة الذكية", "اقتصاديات ومصادر الطاقة",
+        "الحالات العابرة", "التشغيل والتحكم", "نمذجة ومحاكاة"
+      ]
+    }
+  ],
+  communications: [
+    {
+      label: "السنة الأولى",
+      courses: [
+        "الفيزياء العامة 1", "مختبر فيزياء 1", "الفيزياء العامة 2", "مشغل هندسي",
+        "عربي تطبيقي", "الكيمياء العامة", "انجليزي 1", "انجليزي 2",
+        "مهارات حاسوب", "برمجة للمهندسين", "التفاضل والتكامل 1", "التفاضل والتكامل 2"
+      ]
+    },
+    {
+      label: "السنة الثانية",
+      courses: [
+        "تربية وطنية", "رسم هندسي", "تصميم المنطق", "مختبر تصميم المنطق",
+        "كتابة تقنية", "مختبر الكيمياء العامة", "دوائر كهربائية 1", "دوائر كهربائية 2",
+        "مختبر دوائر كهربائية", "أنظمة واشارات", "الكترونيات 1", "جبر خطي",
+        "تحليل وسيط", "معادلات تفاضلية", "تقنيات عددية", "كهرو مغناطيسية 1"
+      ]
+    },
+    {
+      label: "السنة الثالثة",
+      courses: [
+        "احصاء واحتمالات", "اتصالات وتراسل بيانات", "انظمة المعالجات",
+        "مختبر انظمة المعالجات", "الكترونيات رقمية", "الكترونيات 2",
+        "مختبر الكترونيات 1", "مختبر الكترونيات 2", "آلات كهربائية 1",
+        "أنظمة تحكم", "كهرو مغناطيسية 2", "مختبر اتصالات رقمية",
+        "مختبر اتصالات تشابهية", "دوائر الاتصالات"
+      ]
+    },
+    {
+      label: "السنة الرابعة",
+      courses: [
+        "معالجة الاشارة الرقمية", "مختبر معالجة الاشارة الرقمية", "مختبر أنظمة تحكم",
+        "اساسيات الشبكات", "مختبر الشبكات", "اتصالات بصرية", "مختبر اتصالات بصرية",
+        "هوائيات وانتشار الامواج", "مختبر هوائيات", "اتصالات الامواج الدقيقة",
+        "هندسة الرادار", "اقتصاد هندسي"
+      ]
+    },
+    {
+      label: "السنة الخامسة",
+      courses: [
+        "مشروع 1", "مشروع 2", "تدريب", "علوم عسكرية", "اتصالات لاسلكية"
+      ]
+    },
+    {
+      label: "متطلب تخصص اختياري",
+      courses: [
+        "الدوائر المتكاملة", "اتصالات تشابهية", "اتصالات رقمية", "مواضيع خاصة",
+        "محاكاة أنظمة الاتصالات", "انظمة الاتصالات اللاسلكية",
+        "اتصالات الاقمار الصناعية", "تشفير ونظرية المعلومات"
+      ]
+    }
+  ]
+};
+
+function resolveCourseYearGroup(planId, course) {
+  if (planId === "technology") {
+    const sem = String(course.semester || "").trim();
+    if (sem) {
+      const yearPart = sem.split("/")[0].trim();
+      if (yearPart) return yearPart;
+    }
+    return "مواد أخرى / مشتركة";
+  }
+
+  const mapping = COURSE_YEAR_MAPPING[planId];
+  if (!mapping) return "مواد أخرى / مشتركة";
+
+  const candidateKeys = [course.name, ...(course.aliases || [])]
+    .map((v) => normalizeArabic(v))
+    .filter(Boolean);
+
+  for (const bucket of mapping) {
+    const bucketSet = new Set(bucket.courses.map((n) => normalizeArabic(n)));
+    if (candidateKeys.some((k) => bucketSet.has(k))) {
+      return bucket.label;
+    }
+  }
+  return "مواد أخرى / مشتركة";
+}
+
+function getMergedPlanCourses(planId) {
+  const planCourses = state.data[planId] || [];
+  const sharedCourses = state.data.shared || [];
+  const seenKeys = new Set();
+
+  const registerCourseKeys = (c) => {
+    const nk = normalizeArabic(c.name);
+    if (nk) seenKeys.add(nk);
+    (c.aliases || []).forEach((a) => {
+      const ak = normalizeArabic(a);
+      if (ak) seenKeys.add(ak);
+    });
+  };
+
+  const merged = [];
+  for (const c of planCourses) {
+    registerCourseKeys(c);
+    merged.push(c);
+  }
+
+  for (const sc of sharedCourses) {
+    const scKeys = [sc.name, ...(sc.aliases || [])]
+      .map((v) => normalizeArabic(v))
+      .filter(Boolean);
+    const alreadyExists = scKeys.some((k) => seenKeys.has(k));
+    if (!alreadyExists) {
+      registerCourseKeys(sc);
+      merged.push({ ...sc, inheritedFromShared: true });
+    }
+  }
+
+  return merged;
+}
+
 function renderCourseList() {
   const container = document.getElementById("coursesContainer");
   const filterBar = document.getElementById("listFilterBar");
   if (!container || !filterBar || !state.data) return;
 
-  const courses = state.data[state.activePlan] || [];
+  const planId = state.activePlan;
+  const courses = getMergedPlanCourses(planId);
   if (courses.length === 0) {
     filterBar.innerHTML = "";
     container.innerHTML = `
@@ -1254,23 +1425,28 @@ function renderCourseList() {
     return;
   }
 
-  // تجميع المواد حسب الفصل/السنة (لتكنولوجيا الطاقة) أو حسب النوع/الملاحظة
-  const groupOrder = [];
+  const orderedLabels =
+    planId === "technology"
+      ? ["السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "مواد أخرى / مشتركة"]
+      : [
+          ...(COURSE_YEAR_MAPPING[planId] || []).map((b) => b.label),
+          "مواد أخرى / مشتركة"
+        ];
+
   const groups = new Map();
-
-  for (const c of courses) {
-    const groupKey = state.activePlan === "technology"
-      ? (c.semester || "مواد أخرى")
-      : (c.category || "مواد التخصص");
-
-    if (!groups.has(groupKey)) {
-      groups.set(groupKey, []);
-      groupOrder.push(groupKey);
-    }
-    groups.get(groupKey).push(c);
+  for (const lbl of orderedLabels) {
+    groups.set(lbl, []);
   }
 
-  if (state.activeFilter !== "all" && !groups.has(state.activeFilter)) {
+  for (const c of courses) {
+    const gKey = resolveCourseYearGroup(planId, c);
+    if (!groups.has(gKey)) groups.set(gKey, []);
+    groups.get(gKey).push(c);
+  }
+
+  const groupOrder = [...groups.keys()].filter((k) => (groups.get(k) || []).length > 0);
+
+  if (state.activeFilter !== "all" && !groupOrder.includes(state.activeFilter)) {
     state.activeFilter = "all";
   }
 
@@ -1295,67 +1471,92 @@ function renderCourseList() {
   }
 
   const visibleGroups = state.activeFilter === "all" ? groupOrder : [state.activeFilter];
+  const chevronSvg = `<svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
   container.innerHTML = visibleGroups
-    .map((gKey) => {
+    .map((gKey, gIdx) => {
       const list = groups.get(gKey) || [];
       const totalHours =
-        state.activePlan === "technology"
+        planId === "technology"
           ? list.reduce((sum, item) => sum + parseHoursNumber(item.hours), 0)
           : 0;
       const metaText =
-        state.activePlan === "technology" && totalHours > 0
-          ? `${list.length} مواد • ${totalHours} ساعة`
+        planId === "technology" && totalHours > 0
+          ? `${list.length} مادة • ${totalHours} ساعة`
           : `${list.length} مادة`;
+      const isOpen = state.activeFilter !== "all" || gIdx === 0;
 
-      const cardsHtml = list
+      const rowsHtml = list
         .map((c, idx) => {
           const resCount = countCourseResources(c);
           const countBadge =
             resCount > 0
               ? `<span class="badge badge--success">${resCount} ${resCount === 1 ? "مصدر" : resCount === 2 ? "مصدران" : "مصادر"}</span>`
-              : `<span class="badge badge--neutral">قريباً</span>`;
-          const hoursBadge =
-            state.activePlan === "technology" && c.hours
-              ? `<span class="badge badge--accent">${escapeHtml(c.hours)} ساعات</span>`
-              : "";
-          const noteHtml = c.note
-            ? `<p class="course-card-note">${escapeHtml(c.note)}</p>`
-            : "";
-          const sharedTag = c.inheritedFromShared
-            ? `<span class="badge badge--neutral">مشترك</span>`
+              : `<span class="badge badge--neutral">عرض المصادر</span>`;
+
+          const noteParts = [];
+          if (planId === "technology" && c.semester) {
+            const semPart = c.semester.split("/")[1];
+            if (semPart) noteParts.push(semPart.trim());
+          }
+          if (c.category) noteParts.push(c.category);
+          else if (c.inheritedFromShared) noteParts.push("مادة مشتركة");
+          if (c.note && !noteParts.includes(c.note)) noteParts.push(c.note);
+          if (planId === "technology" && c.hours) noteParts.push(`${c.hours} ساعات`);
+
+          const noteText = noteParts.length > 0 ? noteParts.join(" • ") : "—";
+          const sharedPill = c.inheritedFromShared
+            ? ` <span class="course-row-tag">مشترك</span>`
             : "";
 
           return `
-            <button type="button" class="course-card" data-group="${escapeHtml(gKey)}" data-index="${idx}">
-              <span class="course-card-name">${escapeHtml(c.name)}</span>
-              ${noteHtml}
-              <div class="course-card-footer">
-                ${hoursBadge || sharedTag || "<span></span>"}
-                ${countBadge}
-              </div>
-            </button>`;
+            <tr class="course-table-row" data-group="${escapeHtml(gKey)}" data-index="${idx}" tabindex="0" role="button" aria-label="فتح مصادر مادة ${escapeHtml(c.name)}">
+              <td class="col-name">${escapeHtml(c.name)}${sharedPill}</td>
+              <td class="col-note">${escapeHtml(noteText)}</td>
+              <td class="col-resources">${countBadge}</td>
+            </tr>`;
         })
         .join("");
 
       return `
-        <section class="course-group">
-          <div class="course-group-header">
-            <h3 class="course-group-title">${escapeHtml(gKey)}</h3>
-            <span class="course-group-meta">${escapeHtml(metaText)}</span>
+        <details class="course-accordion" ${isOpen ? "open" : ""}>
+          <summary class="course-accordion-summary">
+            <span class="course-accordion-title">${escapeHtml(gKey)}</span>
+            <span class="course-accordion-right">
+              <span class="course-group-meta">${escapeHtml(metaText)}</span>
+              ${chevronSvg}
+            </span>
+          </summary>
+          <div class="course-table-wrap">
+            <table class="course-table">
+              <thead>
+                <tr>
+                  <th class="col-name">اسم المادة</th>
+                  <th class="col-note">ملاحظة / النوع</th>
+                  <th class="col-resources">المصادر</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
           </div>
-          <div class="courses-grid">${cardsHtml}</div>
-        </section>`;
+        </details>`;
     })
     .join("");
 
-  // ربط حدث الضغط على بطاقات المواد
-  container.querySelectorAll(".course-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const gKey = card.dataset.group;
-      const idx = Number(card.dataset.index);
+  // ربط حدث الضغط أو Enter/Space على أي صف في الجدول
+  container.querySelectorAll(".course-table-row").forEach((row) => {
+    const openRow = () => {
+      const gKey = row.dataset.group;
+      const idx = Number(row.dataset.index);
       const course = (groups.get(gKey) || [])[idx];
-      if (course) openCourseModal(course, card);
+      if (course) openCourseModal(course, row);
+    };
+    row.addEventListener("click", openRow);
+    row.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openRow();
+      }
     });
   });
 }
