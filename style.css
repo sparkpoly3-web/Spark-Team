@@ -263,10 +263,12 @@ a {
   pointer-events: none;
 }
 
-/* خلفية ناعمة لطيفة للشعار في الوضع الداكن فقط لزيادة الوضوح دون حدة */
+/* إظهار الشعار شفافاً ومباشرة فوق الخلفية الداكنة دون أي إطار أو خلفية */
 [data-theme="dark"] .logo-frame {
-  background: radial-gradient(circle at center, rgba(255, 251, 247, 0.14) 0%, rgba(255, 251, 247, 0.06) 75%, rgba(255, 251, 247, 0.03) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 136, 17, 0.28);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }
 
 /* ----- الرأس ----- */
