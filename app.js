@@ -1203,7 +1203,7 @@ function renderHotspots() {
     if (h.y < 14) edgeClasses.push("tooltip-bottom");
     btn.className = [
       "hotspot-btn",
-      state.activePlan === "communications" ? "is-pill" : "",
+      state.activePlan === "communications" || state.activePlan === "power" ? "is-pill" : "",
       h.isNew ? "is-new-hotspot" : "",
       ...edgeClasses
     ].filter(Boolean).join(" ");
