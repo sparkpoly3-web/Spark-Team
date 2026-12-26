@@ -512,18 +512,6 @@ function extractAliases(noteText) {
     .filter((part) => part.length >= 2 && normalizeArabic(part) !== "مشترك" && normalizeArabic(part) !== "متطلب جامعه");
 }
 
-function hasAnyResource(course) {
-  return Boolean(
-    course.book ||
-    course.solution ||
-    course.videos ||
-    course.summaries ||
-    course.mid ||
-    course.final ||
-    course.extras
-  );
-}
-
 function parseSharedCourses(rows) {
   const dataRows = rows.length && isLikelyHeaderRow(rows[0], ["اسم المادة", "الكتاب"]) ? rows.slice(1) : rows;
   const list = [];
@@ -541,12 +529,12 @@ function parseSharedCourses(rows) {
       category: "المواد المشتركة",
       semester: "",
       hours: "",
-      book: normalizeUrl(row[2]),
-      solution: normalizeUrl(row[3]),
-      videos: normalizeUrl(row[4]),
-      summaries: normalizeUrl(row[5]),
-      mid: normalizeUrl(row[6]),
-      final: normalizeUrl(row[7]),
+      book: safeTrim(row[2]),
+      solution: safeTrim(row[3]),
+      videos: safeTrim(row[4]),
+      summaries: safeTrim(row[5]),
+      mid: safeTrim(row[6]),
+      final: safeTrim(row[7]),
       extras: safeTrim(row[8]),
       inheritedFromShared: false,
       sharedSourceName: ""
@@ -651,12 +639,12 @@ function parseMajor9Col(planId, rows, sharedLookup, sharedList) {
       category: note || "مواد التخصص",
       semester: "",
       hours: "",
-      book: normalizeUrl(row[2]),
-      solution: normalizeUrl(row[3]),
-      videos: normalizeUrl(row[4]),
-      summaries: normalizeUrl(row[5]),
-      mid: normalizeUrl(row[6]),
-      final: normalizeUrl(row[7]),
+      book: safeTrim(row[2]),
+      solution: safeTrim(row[3]),
+      videos: safeTrim(row[4]),
+      summaries: safeTrim(row[5]),
+      mid: safeTrim(row[6]),
+      final: safeTrim(row[7]),
       extras: safeTrim(row[8]),
       inheritedFromShared: false,
       sharedSourceName: ""
@@ -686,12 +674,12 @@ function parseTechnology11Col(rows, sharedLookup, sharedList) {
       category: semester,
       semester,
       hours,
-      book: normalizeUrl(row[4]),
-      solution: normalizeUrl(row[5]),
-      videos: normalizeUrl(row[6]),
-      summaries: normalizeUrl(row[7]),
-      mid: normalizeUrl(row[8]),
-      final: normalizeUrl(row[9]),
+      book: safeTrim(row[4]),
+      solution: safeTrim(row[5]),
+      videos: safeTrim(row[6]),
+      summaries: safeTrim(row[7]),
+      mid: safeTrim(row[8]),
+      final: safeTrim(row[9]),
       extras: safeTrim(row[10]),
       inheritedFromShared: false,
       sharedSourceName: ""
@@ -736,9 +724,9 @@ function buildSearchIndex(data) {
 }
 
 /* ---------------------------------------------------------
-   8) تحليل خانة "روابط إضافية / ملاحظات" (روابط متعددة + نصوص)
+   8) تحليل خلايا الروابط والملاحظات (يدعم أكثر من رابط بسطر جديد وصيغة: الاسم | الرابط)
    --------------------------------------------------------- */
-function parseExtrasCell(raw) {
+function parseResourceCell(raw, columnLabel) {
   const text = safeTrim(raw);
   if (!text) return { links: [], notes: [] };
 
@@ -747,26 +735,46 @@ function parseExtrasCell(raw) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
   for (const line of lines) {
-    // إذا احتوى السطر على رابط أو أكثر
-    const urlMatches = line.match(/https?:\/\/[^\s,،]+|www\.[^\s,،]+/gi);
+    // 1) الصيغة الأساسية المطلوبة: "اسم الرابط | https://..."
+    if (line.includes("|")) {
+      const pipeIdx = line.lastIndexOf("|");
+      const leftPart = line.slice(0, pipeIdx).trim();
+      const rightPart = line.slice(pipeIdx + 1).trim();
+      const rightUrl = normalizeUrl(rightPart.replace(/[),.;،]+$/, ""));
+      if (rightUrl) {
+        links.push({ label: leftPart, url: rightUrl, hasCustomLabel: Boolean(leftPart) });
+        continue;
+      }
+      // في حال كانت الصيغة معكوسة: "https://... | اسم الرابط"
+      const leftUrl = normalizeUrl(leftPart.replace(/[),.;،]+$/, ""));
+      if (leftUrl) {
+        links.push({ label: rightPart, url: leftUrl, hasCustomLabel: Boolean(rightPart) });
+        continue;
+      }
+    }
+
+    // 2) سطر يحتوي على رابط واحد أو أكثر بدون الرمز |
+    const urlMatches = line.match(/https?:\/\/[^\s,،|]+|www\.[^\s,،|]+/gi);
 
     if (urlMatches && urlMatches.length > 0) {
       if (urlMatches.length === 1) {
         const rawUrl = urlMatches[0].replace(/[),.;،]+$/, "");
         const url = normalizeUrl(rawUrl);
-        let label = line.replace(urlMatches[0], "").trim().replace(/[:\-–|،,]+$/g, "").trim();
-        if (!label) label = getFriendlyLinkLabel(url, links.length + 1);
-        links.push({ label, url });
+        if (url) {
+          const label = line.replace(urlMatches[0], "").trim().replace(/[:\-–|،,]+$/g, "").trim();
+          links.push({ label, url, hasCustomLabel: Boolean(label) });
+        }
       } else {
         // أكثر من رابط في نفس السطر مفصولة بفاصلة أو مسافة
         const segments = line.split(/[,،]\s*/);
         for (const seg of segments) {
-          const m = seg.match(/https?:\/\/[^\s,،]+|www\.[^\s,،]+/i);
+          const m = seg.match(/https?:\/\/[^\s,،|]+|www\.[^\s,،|]+/i);
           if (m) {
             const url = normalizeUrl(m[0].replace(/[),.;،]+$/, ""));
-            let label = seg.replace(m[0], "").trim().replace(/[:\-–|]+$/g, "").trim();
-            if (!label) label = getFriendlyLinkLabel(url, links.length + 1);
-            links.push({ label, url });
+            if (url) {
+              const label = seg.replace(m[0], "").trim().replace(/[:\-–|]+$/g, "").trim();
+              links.push({ label, url, hasCustomLabel: Boolean(label) });
+            }
           } else if (seg.trim()) {
             notes.push(seg.trim());
           }
@@ -778,30 +786,42 @@ function parseExtrasCell(raw) {
     }
   }
 
-  return { links, notes };
+  // إسناد الأسماء الافتراضية للروابط التي لم يُكتب لها اسم قبل |
+  const isMultiple = links.length > 1;
+  const finalLinks = links.map((item, idx) => ({
+    url: item.url,
+    hasCustomLabel: item.hasCustomLabel,
+    label: item.label || (isMultiple ? `رابط ${idx + 1}` : (columnLabel || `رابط ${idx + 1}`))
+  }));
+
+  return { links: finalLinks, notes };
 }
 
-function getFriendlyLinkLabel(url, index) {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "");
-    if (host.includes("drive.google")) return `ملف Google Drive ${index}`;
-    if (host.includes("youtube") || host.includes("youtu.be")) return `فيديو شرح ${index}`;
-    if (host.includes("t.me") || host.includes("telegram")) return `قناة تلغرام ${index}`;
-    return `رابط إضافي ${index}`;
-  } catch (e) {
-    return `رابط إضافي ${index}`;
-  }
+function parseExtrasCell(raw) {
+  return parseResourceCell(raw, "");
+}
+
+function hasAnyResource(course) {
+  return Boolean(
+    safeTrim(course.book) ||
+    safeTrim(course.solution) ||
+    safeTrim(course.videos) ||
+    safeTrim(course.summaries) ||
+    safeTrim(course.mid) ||
+    safeTrim(course.final) ||
+    safeTrim(course.extras)
+  );
 }
 
 function countCourseResources(course) {
   let count = 0;
   for (const f of RESOURCE_FIELDS) {
-    if (course[f.key]) count++;
+    if (course[f.key]) {
+      count += parseResourceCell(course[f.key], f.label).links.length;
+    }
   }
   if (course.extras) {
-    const parsed = parseExtrasCell(course.extras);
-    count += parsed.links.length;
+    count += parseExtrasCell(course.extras).links.length;
   }
   return count;
 }
@@ -1722,25 +1742,68 @@ function openCourseModal(course, triggerEl) {
     noteEl.hidden = true;
   }
 
-  // بناء أزرار الموارد المتوفرة فقط
-  const availableButtons = RESOURCE_FIELDS.filter((f) => Boolean(course[f.key]))
-    .map(
-      (f) => `
-      <a class="resource-btn" href="${escapeHtml(course[f.key])}" target="_blank" rel="noopener noreferrer">
+  // بناء أزرار / بطاقات الموارد المتوفرة فقط (تدعم رابطاً واحداً أو عدة روابط في نفس الخانة)
+  const availableBlocks = [];
+  const collectedNotes = [];
+
+  for (const f of RESOURCE_FIELDS) {
+    if (!course[f.key]) continue;
+    const parsed = parseResourceCell(course[f.key], f.label);
+
+    if (parsed.notes.length > 0) {
+      collectedNotes.push(...parsed.notes.map((n) => `${f.label}: ${n}`));
+    }
+
+    if (parsed.links.length === 1) {
+      const link = parsed.links[0];
+      const showSub = link.hasCustomLabel && link.label !== f.label;
+      availableBlocks.push(`
+      <a class="resource-btn" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
         <span class="resource-btn-main">
           <span class="resource-btn-icon">${ICONS[f.icon]}</span>
-          <span class="resource-btn-label">${escapeHtml(f.label)}</span>
+          <span class="resource-btn-text">
+            <span class="resource-btn-label">${escapeHtml(showSub ? link.label : f.label)}</span>
+            ${showSub ? `<span class="resource-btn-sub">${escapeHtml(f.label)}</span>` : ""}
+          </span>
         </span>
         ${ICONS.external}
-      </a>`
-    );
+      </a>`);
+    } else if (parsed.links.length > 1) {
+      const countText = parsed.links.length === 2 ? "رابطان" : `${parsed.links.length} روابط`;
+      const itemsHtml = parsed.links
+        .map(
+          (l, idx) => `
+          <a class="resource-multi-item" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+            <span class="resource-multi-main">
+              <span class="resource-multi-num">${idx + 1}</span>
+              <span class="resource-multi-label">${escapeHtml(l.label)}</span>
+            </span>
+            ${ICONS.external}
+          </a>`
+        )
+        .join("");
+
+      availableBlocks.push(`
+      <div class="resource-group-card">
+        <div class="resource-group-head">
+          <span class="resource-btn-main">
+            <span class="resource-btn-icon">${ICONS[f.icon]}</span>
+            <span class="resource-group-title">${escapeHtml(f.label)}</span>
+          </span>
+          <span class="badge badge--accent">${countText}</span>
+        </div>
+        <div class="resource-multi-list">${itemsHtml}</div>
+      </div>`);
+    }
+  }
 
   // تحليل "روابط إضافية / ملاحظات"
   const extrasParsed = parseExtrasCell(course.extras);
+  const allNotes = [...collectedNotes, ...extrasParsed.notes];
   const hasAnything =
-    availableButtons.length > 0 ||
+    availableBlocks.length > 0 ||
     extrasParsed.links.length > 0 ||
-    extrasParsed.notes.length > 0;
+    allNotes.length > 0;
 
   let html = "";
 
@@ -1760,19 +1823,19 @@ function openCourseModal(course, triggerEl) {
         <p class="modal-empty-sub">نعمل باستمرار على تحديث البوابة بأحدث الشروحات والملخصات والسنوات.</p>
       </div>`;
   } else {
-    if (availableButtons.length > 0) {
-      html += `<div class="resources-grid">${availableButtons.join("")}</div>`;
+    if (availableBlocks.length > 0) {
+      html += `<div class="resources-grid">${availableBlocks.join("")}</div>`;
     }
 
-    if (extrasParsed.links.length > 0 || extrasParsed.notes.length > 0) {
+    if (extrasParsed.links.length > 0 || allNotes.length > 0) {
       html += `<div class="extras-section"><h4 class="extras-title">روابط إضافية / ملاحظات</h4>`;
       if (extrasParsed.links.length > 0) {
         html += `<div class="extras-links">`;
         html += extrasParsed.links
           .map(
-            (l) => `
+            (l, idx) => `
             <a class="extra-link-btn" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-              ${ICONS.link}
+              ${extrasParsed.links.length > 1 ? `<span class="resource-multi-num resource-multi-num--sm">${idx + 1}</span>` : ICONS.link}
               <span>${escapeHtml(l.label)}</span>
               ${ICONS.external}
             </a>`
@@ -1780,8 +1843,8 @@ function openCourseModal(course, triggerEl) {
           .join("");
         html += `</div>`;
       }
-      if (extrasParsed.notes.length > 0) {
-        html += `<div class="extra-note-box">${escapeHtml(extrasParsed.notes.join("\n"))}</div>`;
+      if (allNotes.length > 0) {
+        html += `<div class="extra-note-box">${escapeHtml(allNotes.join("\n"))}</div>`;
       }
       html += `</div>`;
     }

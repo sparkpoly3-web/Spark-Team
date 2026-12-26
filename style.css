@@ -1618,6 +1618,111 @@ a {
   white-space: nowrap;
 }
 
+.resource-btn-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.resource-btn-sub {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.resource-group-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+
+.resource-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.resource-group-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.resource-multi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.resource-multi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition), transform 0.12s ease;
+}
+
+.resource-multi-item:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: translateY(-1px);
+}
+
+.resource-multi-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.resource-multi-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-multi-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.resource-multi-num--sm {
+  width: 20px;
+  height: 20px;
+  font-size: 0.74rem;
+}
+
+.resource-multi-item:hover .resource-multi-num,
+.extra-link-btn:hover .resource-multi-num {
+  background: rgba(255, 255, 255, 0.25);
+  color: var(--accent-contrast);
+}
+
 .resource-btn-icon {
   width: 32px;
   height: 32px;
