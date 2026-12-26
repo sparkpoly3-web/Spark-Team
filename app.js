@@ -1484,38 +1484,16 @@ function renderCourseList() {
         planId === "technology" && totalHours > 0
           ? `${list.length} مادة • ${totalHours} ساعة`
           : `${list.length} مادة`;
-      const isOpen = state.activeFilter !== "all" || gIdx === 0;
+      const isOpen = state.activeFilter !== "all";
 
       const rowsHtml = list
-        .map((c, idx) => {
-          const resCount = countCourseResources(c);
-          const countBadge =
-            resCount > 0
-              ? `<span class="badge badge--success">${resCount} ${resCount === 1 ? "مصدر" : resCount === 2 ? "مصدران" : "مصادر"}</span>`
-              : `<span class="badge badge--neutral">عرض المصادر</span>`;
-
-          const noteParts = [];
-          if (planId === "technology" && c.semester) {
-            const semPart = c.semester.split("/")[1];
-            if (semPart) noteParts.push(semPart.trim());
-          }
-          if (c.category) noteParts.push(c.category);
-          else if (c.inheritedFromShared) noteParts.push("مادة مشتركة");
-          if (c.note && !noteParts.includes(c.note)) noteParts.push(c.note);
-          if (planId === "technology" && c.hours) noteParts.push(`${c.hours} ساعات`);
-
-          const noteText = noteParts.length > 0 ? noteParts.join(" • ") : "—";
-          const sharedPill = c.inheritedFromShared
-            ? ` <span class="course-row-tag">مشترك</span>`
-            : "";
-
-          return `
+        .map(
+          (c, idx) => `
             <tr class="course-table-row" data-group="${escapeHtml(gKey)}" data-index="${idx}" tabindex="0" role="button" aria-label="فتح مصادر مادة ${escapeHtml(c.name)}">
-              <td class="col-name">${escapeHtml(c.name)}${sharedPill}</td>
-              <td class="col-note">${escapeHtml(noteText)}</td>
-              <td class="col-resources">${countBadge}</td>
-            </tr>`;
-        })
+              <td class="col-name">${escapeHtml(c.name)}</td>
+              <td class="col-action"><span class="course-view-btn">عرض</span></td>
+            </tr>`
+        )
         .join("");
 
       return `
@@ -1532,8 +1510,7 @@ function renderCourseList() {
               <thead>
                 <tr>
                   <th class="col-name">اسم المادة</th>
-                  <th class="col-note">ملاحظة / النوع</th>
-                  <th class="col-resources">المصادر</th>
+                  <th class="col-action"></th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>

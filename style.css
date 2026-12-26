@@ -1465,29 +1465,34 @@ a.daily-tile-box:focus-visible {
 .course-table .col-name {
   font-weight: 700;
   color: var(--text);
+  width: 100%;
 }
 
-.course-table .col-note {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.course-table .col-resources {
+.course-table .col-action {
   text-align: left;
   white-space: nowrap;
   width: 1%;
 }
 
-.course-row-tag {
-  display: inline-block;
-  margin-inline-start: 6px;
-  padding: 1px 7px;
+.course-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent);
   background: var(--accent-soft);
-  vertical-align: middle;
+  border: 1px solid rgba(255, 136, 17, 0.25);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.course-table-row:hover .course-view-btn,
+.course-table-row:focus-visible .course-view-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 @media (max-width: 640px) {
@@ -1498,10 +1503,6 @@ a.daily-tile-box:focus-visible {
   .course-table th,
   .course-table td {
     padding: 10px 12px;
-  }
-
-  .course-table .col-note {
-    display: none;
   }
 }
 
