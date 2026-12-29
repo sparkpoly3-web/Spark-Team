@@ -104,6 +104,63 @@
   --success-soft: rgba(69, 200, 130, 0.16);
 }
 
+/* ----- شاشة البداية (Splash Screen) ----- */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0E1428;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.splash-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+  .splash-img {
+    object-fit: contain;
+  }
+}
+
+.splash-loader {
+  position: absolute;
+  left: 50%;
+  bottom: max(42px, 8vh);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 136, 17, 0.24);
+  border-top-color: #FF8811;
+  animation: spin 0.78s linear infinite;
+}
+
 /* ----- إعادة ضبط أساسية ----- */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -116,6 +173,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
 }
 
 body {
@@ -127,9 +185,89 @@ body {
   font-size: 16px;
   line-height: 1.65;
   color: var(--text);
-  background-color: var(--bg);
+  background-color: transparent;
   background-image: none;
-  transition: background-color var(--transition), color var(--transition);
+  transition: color var(--transition);
+}
+
+/* ----- خلفية هندسية حديثة وخفيفة جداً (Fixed CSS/SVG) ----- */
+.spark-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg);
+  transition: background-color var(--transition);
+  --geo-dot: rgba(90, 98, 120, 0.11);
+  --geo-stroke: rgba(90, 98, 120, 0.10);
+  --geo-cross: rgba(90, 98, 120, 0.12);
+  --geo-accent: rgba(255, 136, 17, 0.08);
+  --geo-glow: rgba(255, 136, 17, 0.055);
+}
+
+[data-theme="dark"] .spark-bg,
+.dark .spark-bg {
+  --geo-dot: rgba(220, 230, 255, 0.075);
+  --geo-stroke: rgba(220, 230, 255, 0.075);
+  --geo-cross: rgba(220, 230, 255, 0.095);
+  --geo-accent: rgba(255, 136, 17, 0.095);
+  --geo-glow: rgba(255, 136, 17, 0.065);
+}
+
+.spark-bg-dots {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--geo-glow), transparent 34%),
+    radial-gradient(circle at 100% 100%, var(--geo-glow), transparent 36%),
+    radial-gradient(var(--geo-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-position: center, center, center;
+}
+
+.spark-bg-svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  width: clamp(180px, 24vw, 360px);
+}
+
+.spark-bg-svg--left {
+  left: 0;
+}
+
+.spark-bg-svg--right {
+  right: 0;
+}
+
+.spark-bg-svg .geo-line {
+  color: var(--geo-stroke);
+}
+
+.spark-bg-svg .geo-line-accent {
+  color: var(--geo-accent);
+}
+
+.spark-bg-svg .geo-cross {
+  color: var(--geo-cross);
+}
+
+@media (max-width: 767px) {
+  .spark-bg-dots {
+    background-size: 100% 100%, 100% 100%, 30px 30px;
+    opacity: 0.72;
+  }
+
+  .spark-bg-svg {
+    width: 145px;
+    opacity: 0.7;
+  }
+
+  .spark-bg-svg .geo-cross {
+    display: none;
+  }
 }
 
 button, input, textarea, select {

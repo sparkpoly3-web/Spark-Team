@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#FF8811">
+  <meta name="theme-color" content="#0E1428">
   <meta name="description" content="Spark Team — منصة طلابية للروابط اليومية السريعة، الخطط الدراسية التفاعلية، وقائمة جميع المواد والمصادر الجامعية.">
   <meta property="og:title" content="Spark Team">
   <meta property="og:description" content="Spark Team — منصة طلابية للروابط اليومية السريعة، الخطط الدراسية التفاعلية، ومصادر المواد الجامعية.">
@@ -12,8 +12,9 @@
   <meta name="apple-mobile-web-app-title" content="Spark Team">
   <title>Spark Team</title>
 
-  <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
 
   <script>
@@ -30,6 +31,51 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- خلفية هندسية خفيفة وثابتة -->
+  <div class="spark-bg" aria-hidden="true">
+    <div class="spark-bg-dots"></div>
+    <svg class="spark-bg-svg spark-bg-svg--left" viewBox="0 0 360 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMid slice">
+      <!-- أقواس وموجات هندسية ناعمة على الهامش الأيسر -->
+      <path d="M-40 110 C120 130, 150 280, 60 390 C-20 490, -10 620, 120 710" stroke="currentColor" stroke-width="1" class="geo-line" />
+      <path d="M-60 180 C90 210, 110 340, 25 440 C-45 520, -25 660, 95 760" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" class="geo-line-accent" />
+      <circle cx="0" cy="0" r="190" stroke="currentColor" stroke-width="1" class="geo-line" />
+      <circle cx="0" cy="0" r="240" stroke="currentColor" stroke-width="1" class="geo-line-accent" />
+      <circle cx="0" cy="900" r="170" stroke="currentColor" stroke-width="1" class="geo-line" />
+      <!-- دوائر قياس صغيرة وعلامات تقاطع + -->
+      <circle cx="88" cy="252" r="4" stroke="currentColor" stroke-width="1.2" class="geo-line-accent" />
+      <circle cx="42" cy="590" r="3.5" stroke="currentColor" stroke-width="1.1" class="geo-line" />
+      <g class="geo-cross" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M36 168h12M42 162v12" />
+        <path d="M108 424h10M113 419v10" />
+        <path d="M56 760h12M62 754v12" />
+      </g>
+    </svg>
+    <svg class="spark-bg-svg spark-bg-svg--right" viewBox="0 0 360 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice">
+      <!-- أقواس وموجات هندسية ناعمة على الهامش الأيمن -->
+      <path d="M400 130 C240 160, 210 320, 300 430 C375 520, 355 660, 225 745" stroke="currentColor" stroke-width="1" class="geo-line" />
+      <path d="M415 210 C275 245, 255 370, 330 475 C395 565, 375 700, 255 795" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" class="geo-line-accent" />
+      <circle cx="360" cy="0" r="185" stroke="currentColor" stroke-width="1" class="geo-line-accent" />
+      <circle cx="360" cy="900" r="210" stroke="currentColor" stroke-width="1" class="geo-line" />
+      <circle cx="360" cy="900" r="255" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9" class="geo-line-accent" />
+      <!-- دوائر قياس صغيرة وعلامات تقاطع + -->
+      <circle cx="272" cy="296" r="4" stroke="currentColor" stroke-width="1.2" class="geo-line-accent" />
+      <circle cx="316" cy="610" r="3.5" stroke="currentColor" stroke-width="1.1" class="geo-line" />
+      <g class="geo-cross" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M310 182h12M316 176v12" />
+        <path d="M242 468h10M247 463v10" />
+        <path d="M286 734h12M292 728v12" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- شاشة البداية (Splash Screen) -->
+  <div class="splash-screen" id="splashScreen" role="status" aria-live="polite" aria-label="جاري تحميل Spark Team">
+    <img src="assets/splash-screen.jpeg" alt="Spark Team" class="splash-img" decoding="sync">
+    <div class="splash-loader" aria-hidden="true">
+      <span class="splash-spinner"></span>
+    </div>
+  </div>
+
   <a href="#main-content" class="skip-link">انتقل إلى المحتوى الرئيسي</a>
 
   <!-- الرأس -->

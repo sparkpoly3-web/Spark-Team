@@ -6,7 +6,7 @@
    - لا يكسر التطبيق أبداً عند الفتح المحلي أو عند غياب الخادم
    ========================================================= */
 
-const CACHE_VERSION = 'spark-team-v15';
+const CACHE_VERSION = 'spark-team-v17';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
@@ -19,6 +19,9 @@ const CORE_ASSETS = [
   './app.js',
   './manifest.json',
   './assets/logo.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/splash-screen.jpeg',
   './assets/fonts/Tajawal-Regular.ttf',
   './assets/fonts/Tajawal-Medium.ttf',
   './assets/fonts/Tajawal-Bold.ttf',
@@ -71,7 +74,9 @@ function isFontOrPlanImage(url) {
     path.endsWith('.ttf') ||
     path.endsWith('.woff2') ||
     path.includes('/assets/plan-') ||
-    path.endsWith('/assets/logo.png')
+    path.endsWith('/assets/logo.png') ||
+    path.includes('/assets/icon-') ||
+    path.endsWith('/assets/splash-screen.jpeg')
   );
 }
 
