@@ -125,6 +125,14 @@
   pointer-events: none;
 }
 
+.splash-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .splash-img {
   width: 100%;
   height: 100%;
@@ -134,12 +142,6 @@
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-}
-
-@media (min-aspect-ratio: 1 / 1) {
-  .splash-img {
-    object-fit: contain;
-  }
 }
 
 .splash-loader {
