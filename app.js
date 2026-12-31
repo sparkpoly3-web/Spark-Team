@@ -258,6 +258,16 @@ function buildDailyLinks(rows) {
     const title = safeTrim(row[0]);
     const desc = safeTrim(row[1]);
     const url = normalizeUrl(row[2]);
+    const normTitle = normalizeArabic(title);
+
+    // التوقف قبل جدول "الحسابات الرسمية" حتى لا تختلط الصفوف
+    if (
+      normTitle.includes("الحسابات الرسميه") ||
+      (normTitle === "المنصه" && normalizeArabic(desc).includes("الرابط"))
+    ) {
+      break;
+    }
+
     if (!title || !url) continue;
 
     const norm = normalizeArabic(title);
@@ -494,12 +504,97 @@ function parseTechnology11Col(rows, sharedLookup, sharedList) {
   return list;
 }
 
+const SOCIAL_ICONS = {
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 9.2c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.4c-.1.1-.2.3-.1.5.3.6 1 1.4 1.9 1.9.2.1.4.1.5-.1l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.3.3.3.5v.5c0 .3-.2.7-.5.9-.5.3-1.2.4-2.1.1-1.3-.4-2.8-1.4-3.8-2.6-1-1.1-1.6-2.3-1.7-3.3 0-.5.1-.9.3-1.2z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>'
+};
+
+function pickSocialIconKey(name) {
+  const norm = normalizeArabic(name);
+  if (norm.includes("واتس") || norm.includes("whatsapp")) return "whatsapp";
+  if (norm.includes("فيس") || norm.includes("facebook")) return "facebook";
+  if (norm.includes("انست") || norm.includes("instagram")) return "instagram";
+  if (norm.includes("يوتيوب") || norm.includes("youtube")) return "youtube";
+  return "";
+}
+
+function buildOfficialAccounts(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  let startIdx = -1;
+
+  for (let i = 0; i < rows.length; i++) {
+    const col0 = normalizeArabic(safeTrim(rows[i]?.[0]));
+    const col1 = normalizeArabic(safeTrim(rows[i]?.[1]));
+    if (col0.includes("الحسابات الرسميه")) {
+      startIdx = i + 1;
+      break;
+    }
+    if (col0 === "المنصه" && col1.includes("الرابط")) {
+      startIdx = i + 1;
+      break;
+    }
+  }
+
+  if (startIdx === -1) return [];
+
+  const accounts = [];
+  for (let i = startIdx; i < rows.length; i++) {
+    const platform = safeTrim(rows[i]?.[0]);
+    const rawUrl = safeTrim(rows[i]?.[1]);
+    const normPlat = normalizeArabic(platform);
+
+    if (!platform) continue;
+    // تخطي صف عنوان الأعمدة "المنصة | الرابط" إن ظهر بعد عنوان القسم
+    if (normPlat === "المنصه" && normalizeArabic(rawUrl).includes("الرابط")) continue;
+    // اشتراط رابط صالح يبدأ بـ http:// أو https:// فقط
+    if (!/^https?:\/\//i.test(rawUrl)) continue;
+
+    accounts.push({
+      name: platform,
+      url: rawUrl,
+      iconKey: pickSocialIconKey(platform)
+    });
+  }
+  return accounts;
+}
+
+function renderOfficialAccounts() {
+  const container = document.getElementById("footerSocials");
+  if (!container) return;
+
+  const accounts = (state.data && state.data.socials) || [];
+  if (accounts.length === 0) {
+    container.innerHTML = "";
+    container.hidden = true;
+    return;
+  }
+
+  container.innerHTML = accounts
+    .map((acc) => {
+      const svg = SOCIAL_ICONS[acc.iconKey] || ICONS.link;
+      return `
+        <a class="footer-social-btn"
+           href="${escapeHtml(acc.url)}"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="${escapeHtml(acc.name)}"
+           title="${escapeHtml(acc.name)}">
+          ${svg}
+        </a>`;
+    })
+    .join("");
+  container.hidden = false;
+}
+
 function buildPortalData(raw) {
   const shared = parseSharedCourses(raw.sharedRows || []);
   const sharedLookup = buildSharedLookup(shared);
 
   return {
     daily: buildDailyLinks(raw.dailyRows || []),
+    socials: buildOfficialAccounts(raw.dailyRows || []),
     shared,
     communications: parseMajor9Col("communications", raw.communicationsRows || [], sharedLookup, shared),
     power: parseMajor9Col("power", raw.powerRows || [], sharedLookup, shared),
@@ -704,6 +799,7 @@ function applyRawData(raw, timestamp, source) {
   state.dataSource = source;
 
   renderDailyLinks();
+  renderOfficialAccounts();
   renderActivePlan();
   renderAllCoursesDirectory();
   renderLastUpdated();
