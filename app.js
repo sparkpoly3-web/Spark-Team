@@ -7,8 +7,6 @@
    --------------------------------------------------------- */
 
 // تم تعطيل البيانات التجريبية للربط المباشر مع Google Sheet الحي
-const USE_MOCK_DATA = false;
-
 // يمكن تفعيل أداة رسم نقاط الضغط هنا أو بإضافة ?debug=1 لرابط الصفحة
 const DEBUG_HOTSPOTS = false;
 
@@ -40,7 +38,7 @@ const PLANS = {
     title: "هندسة الاتصالات",
     shortTitle: "اتصالات",
     meta: "خطة بكالوريوس",
-    image: "assets/plan-communications.png",
+    image: "assets/plan-telecom.svg",
     alt: "الخطة الشجرية لتخصص هندسة الاتصالات"
   },
   power: {
@@ -48,7 +46,7 @@ const PLANS = {
     title: "هندسة الطاقة الكهربائية",
     shortTitle: "طاقة كهربائية",
     meta: "خطة بكالوريوس",
-    image: "assets/plan-power.png",
+    image: "assets/plan-power.svg",
     alt: "الخطة الشجرية لتخصص هندسة الطاقة الكهربائية"
   },
   technology: {
@@ -56,7 +54,7 @@ const PLANS = {
     title: "تكنولوجيا الطاقة الكهربائية",
     shortTitle: "تكنولوجيا الطاقة",
     meta: "تقني - خطة 2026",
-    image: "assets/plan-technology.png",
+    image: "assets/plan-power-tech.svg",
     alt: "الخطة الدراسية لتخصص تكنولوجيا الطاقة الكهربائية (تقني - خطة 2026)"
   }
 };
@@ -89,204 +87,6 @@ const RESOURCE_FIELDS = [
   { key: "mid", label: "سنوات ميد", icon: "mid" },
   { key: "final", label: "سنوات فاينل", icon: "final" }
 ];
-
-/* ---------------------------------------------------------
-   4) البيانات التجريبية المنظمة (تعمل عند USE_MOCK_DATA = true)
-   --------------------------------------------------------- */
-const MOCK_RAW_DATA = {
-  // تبويب الروابط اليومية [الخدمة | الوصف / ملاحظة | الرابط URL]
-  dailyRows: [
-    ["الخدمة", "الوصف / ملاحظة", "الرابط URL"],
-    ["بوابة الطالب - سيرفر 1", "الخادم الأول لبوابة التسجيل", "http://appsrv2.fet.edu.jo:7777/reg_new/index.jsp"],
-    ["بوابة الطالب - سيرفر 2", "الخادم الثاني لبوابة التسجيل - بديل", "http://appserver.fet.edu.jo:7778/reg_new/index.jsp"],
-    ["الإيليرنينج", "منصة التعلم الإلكتروني", "https://s2.ebalqa.courses/fet/login/index.php"],
-    ["جريدة المواد", "الاطلاع على جدول المواد المطروحة", "http://appserver.fet.edu.jo:7778/courses/index.jsp"],
-    ["تقديم عذر طبي للامتحانات", "نموذج تقديم الأعذار الطبية", "http://appserver.fet.edu.jo:7778/obligation/login.jsp"],
-    ["حساب المعدل", "حساب المعدل الفصلي والتراكمي", "https://app2.bau.edu.jo:7799/courses/index.jsp?param=1"]
-  ],
-
-  // تبويب المواد المشتركة (9 أعمدة)
-  sharedRows: [
-    ["اسم المادة", "الاسم بالخطط الأخرى / ملاحظة", "الكتاب", "حل الكتاب", "الشروحات", "الملخصات والسلايدات", "سنوات ميد", "سنوات فاينل", "روابط إضافية / ملاحظات"],
-    [
-      "التفاضل والتكامل 1",
-      "كالكولاس 1 / Calculus 1",
-      "https://example.com/spark-demo/calc1-book",
-      "https://example.com/spark-demo/calc1-solution",
-      "https://example.com/spark-demo/calc1-videos",
-      "https://example.com/spark-demo/calc1-slides",
-      "https://example.com/spark-demo/calc1-mid",
-      "https://example.com/spark-demo/calc1-final",
-      "يُنصح بمتابعة سلسلة التمارين المحلولة قبل امتحان الميد."
-    ],
-    [
-      "دوائر كهربائية 1",
-      "دارات كهربائية / سيركت 1 / Circuits 1",
-      "https://example.com/spark-demo/circuits1-book",
-      "https://example.com/spark-demo/circuits1-solution",
-      "https://example.com/spark-demo/circuits1-videos",
-      "https://example.com/spark-demo/circuits1-slides",
-      "https://example.com/spark-demo/circuits1-mid",
-      "https://example.com/spark-demo/circuits1-final",
-      "ملخص القوانين: https://example.com/spark-demo/circuits1-cheatsheet\nدوسية إضافية: https://example.com/spark-demo/circuits1-notes"
-    ],
-    [
-      "كهرو مغناطيسية 1",
-      "كهرومغناطيسية / مجالات كهرومغناطيسية",
-      "https://example.com/spark-demo/em1-book",
-      "https://example.com/spark-demo/em1-solution",
-      "https://example.com/spark-demo/em1-videos",
-      "https://example.com/spark-demo/em1-slides",
-      "https://example.com/spark-demo/em1-mid",
-      "",
-      "مرجع المتجهات والإحداثيات: https://example.com/spark-demo/em1-vectors"
-    ],
-    [
-      "علوم عسكرية",
-      "عسكرية / متطلب جامعة",
-      "",
-      "",
-      "https://example.com/spark-demo/military-videos",
-      "https://example.com/spark-demo/military-summary",
-      "https://example.com/spark-demo/military-mid",
-      "https://example.com/spark-demo/military-final",
-      "بنك أسئلة تدريبي: https://example.com/spark-demo/military-bank"
-    ],
-    [
-      "التربية الوطنية والمسؤولية المجتمعية",
-      "تربية وطنية / وطنية",
-      "",
-      "",
-      "",
-      "https://example.com/spark-demo/national-summary",
-      "https://example.com/spark-demo/national-mid",
-      "https://example.com/spark-demo/national-final",
-      "المادة متطلب جامعة مشترك بين جميع التخصصات."
-    ],
-    [
-      "الفيزياء العامة 1",
-      "فيزياء 1 / Physics 1",
-      "https://example.com/spark-demo/phys1-book",
-      "https://example.com/spark-demo/phys1-solution",
-      "https://example.com/spark-demo/phys1-videos",
-      "https://example.com/spark-demo/phys1-slides",
-      "https://example.com/spark-demo/phys1-mid",
-      "https://example.com/spark-demo/phys1-final",
-      ""
-    ]
-  ],
-
-  // تبويب هندسة الاتصالات (9 أعمدة)
-  communicationsRows: [
-    ["اسم المادة", "النوع / ملاحظة", "الكتاب", "حل الكتاب", "الشروحات", "الملخصات والسلايدات", "سنوات ميد", "سنوات فاينل", "روابط إضافية / ملاحظات"],
-    ["التفاضل والتكامل 1", "متطلب كلية - مشترك", "", "", "", "", "", "", ""],
-    ["التربية الوطنية والمسؤولية المجتمعية", "متطلب جامعة - مشترك", "", "", "", "", "", "", ""],
-    ["دوائر كهربائية 1", "متطلب تخصص - مشترك", "", "", "", "", "", "", ""],
-    ["كهرو مغناطيسية 1", "متطلب تخصص - مشترك", "", "", "", "", "", "", ""],
-    [
-      "اتصالات تشابهية",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/analog-book",
-      "https://example.com/spark-demo/analog-solution",
-      "https://example.com/spark-demo/analog-videos",
-      "https://example.com/spark-demo/analog-slides",
-      "https://example.com/spark-demo/analog-mid",
-      "https://example.com/spark-demo/analog-final",
-      "قوانين التضمين: https://example.com/spark-demo/analog-mod"
-    ],
-    [
-      "هوائيات وانتشار الامواج",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/antennas-book",
-      "",
-      "https://example.com/spark-demo/antennas-videos",
-      "https://example.com/spark-demo/antennas-slides",
-      "https://example.com/spark-demo/antennas-mid",
-      "https://example.com/spark-demo/antennas-final",
-      "https://example.com/spark-demo/antennas-smith-chart, https://example.com/spark-demo/antennas-lab-guide\nتأكد من طباعة مخطط سميث قبل الامتحان."
-    ],
-    [
-      "اتصالات رقمية",
-      "إجباري تخصص",
-      "", "", "", "", "", "", ""
-    ],
-    ["علوم عسكرية", "متطلب جامعة - مشترك", "", "", "", "", "", "", ""]
-  ],
-
-  // تبويب هندسة الطاقة الكهربائية (9 أعمدة)
-  powerRows: [
-    ["اسم المادة", "النوع / ملاحظة", "الكتاب", "حل الكتاب", "الشروحات", "الملخصات والسلايدات", "سنوات ميد", "سنوات فاينل", "روابط إضافية / ملاحظات"],
-    ["التفاضل والتكامل 1", "متطلب كلية - مشترك", "", "", "", "", "", "", ""],
-    ["التربية الوطنية والمسؤولية المجتمعية", "متطلب جامعة - مشترك", "", "", "", "", "", "", ""],
-    ["دوائر كهربائية 1", "متطلب تخصص - مشترك", "", "", "", "", "", "", ""],
-    ["كهرو مغناطيسية 1", "متطلب تخصص - مشترك", "", "", "", "", "", "", ""],
-    [
-      "تحليل انظمة القوى 1",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/psa1-book",
-      "https://example.com/spark-demo/psa1-solution",
-      "https://example.com/spark-demo/psa1-videos",
-      "https://example.com/spark-demo/psa1-slides",
-      "https://example.com/spark-demo/psa1-mid",
-      "https://example.com/spark-demo/psa1-final",
-      "أمثلة Per-Unit المحلولة: https://example.com/spark-demo/psa1-pu\nتُعتبر هذه المادة أساساً لتحليل أنظمة القوى 2."
-    ],
-    [
-      "الكترونيات القدرة",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/pe-book",
-      "https://example.com/spark-demo/pe-solution",
-      "https://example.com/spark-demo/pe-videos",
-      "https://example.com/spark-demo/pe-slides",
-      "",
-      "https://example.com/spark-demo/pe-final",
-      "ملخص الدوائر التقويمية: https://example.com/spark-demo/pe-rectifiers"
-    ],
-    [
-      "آلات كهربائية 1",
-      "إجباري تخصص",
-      "", "", "", "", "", "", ""
-    ],
-    ["علوم عسكرية", "متطلب جامعة - مشترك", "", "", "", "", "", "", ""]
-  ],
-
-  // تبويب تكنولوجيا الطاقة الكهربائية (11 عموداً)
-  technologyRows: [
-    ["السنة / الفصل", "اسم المادة", "الساعات", "ملاحظة / مشترك", "الكتاب", "حل الكتاب", "الشروحات", "الملخصات والسلايدات", "سنوات ميد", "سنوات فاينل", "روابط إضافية / ملاحظات"],
-    ["السنة الأولى - الفصل الأول", "التفاضل والتكامل 1", "3", "مشترك", "", "", "", "", "", "", ""],
-    ["السنة الأولى - الفصل الأول", "التربية الوطنية والمسؤولية المجتمعية", "3", "مشترك", "", "", "", "", "", "", ""],
-    ["السنة الأولى - الفصل الأول", "علوم عسكرية", "3", "مشترك", "", "", "", "", "", "", ""],
-    ["السنة الأولى - الفصل الثاني", "دارات كهربائية", "3", "مشترك (يُطابق دوائر كهربائية 1)", "", "", "", "", "", "", ""],
-    ["السنة الأولى - الفصل الثاني", "الفيزياء العامة 1", "3", "مشترك", "", "", "", "", "", "", ""],
-    [
-      "السنة الثانية - الفصل الأول",
-      "تكنولوجيا الطاقة المتجددة",
-      "3",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/renew-book",
-      "",
-      "https://example.com/spark-demo/renew-videos",
-      "https://example.com/spark-demo/renew-slides",
-      "https://example.com/spark-demo/renew-mid",
-      "https://example.com/spark-demo/renew-final",
-      "مرجع الطاقة الشمسية: https://example.com/spark-demo/solar-ref\nمرجع طاقة الرياح: https://example.com/spark-demo/wind-ref"
-    ],
-    [
-      "السنة الثانية - الفصل الأول",
-      "الكترونيات القدرة",
-      "3",
-      "إجباري تخصص",
-      "https://example.com/spark-demo/tech-pe-book",
-      "",
-      "https://example.com/spark-demo/tech-pe-videos",
-      "https://example.com/spark-demo/tech-pe-slides",
-      "",
-      "",
-      "تركّز هذه النسخة على التطبيقات العملية لمحولات الطاقة."
-    ],
-    ["السنة الثانية - الفصل الثاني", "مشروع تخرج تطبيقي", "3", "إجباري تخصص", "", "", "", "", "", "", ""]
-  ]
-};
 
 /* ---------------------------------------------------------
    5) حالة التطبيق
@@ -710,16 +510,29 @@ function buildPortalData(raw) {
 function buildSearchIndex(data) {
   const items = [];
   const planKeys = ["communications", "power", "technology", "shared"];
+  // تتبّع المواد المفهرسة لمنع التكرار (خاصة المواد المشتركة المدمجة داخل الخطط)
+  const seenSharedKeys = new Set();
 
   for (const key of planKeys) {
     const courses = data[key] || [];
     for (const course of courses) {
-      // في نتائج البحث، إذا كانت المادة مشتركة وموجودة بالفعل ضمن التخصصات نُبقيها مع شارة واضحة
+      const normName = normalizeArabic(course.name);
+      const normAliases = (course.aliases || []).map(normalizeArabic).filter(Boolean);
+
+      if (key === "shared") {
+        // إذا كانت المادة المشتركة قد فُهرست مسبقاً ضمن أحد التخصصات، نتجاهل نسختها المكررة
+        const allKeys = [normName, ...normAliases];
+        if (allKeys.some((k) => seenSharedKeys.has(k))) continue;
+      }
+
+      if (normName) seenSharedKeys.add(normName);
+      normAliases.forEach((a) => seenSharedKeys.add(a));
+
       items.push({
         course,
-        normName: normalizeArabic(course.name),
+        normName,
         normNote: normalizeArabic(course.note),
-        normAliases: (course.aliases || []).map(normalizeArabic),
+        normAliases,
         normCategory: normalizeArabic(course.category || course.semester || ""),
         normPlan: normalizeArabic(course.planTitle)
       });
@@ -868,7 +681,7 @@ async function fetchCsvTab(url) {
 
 async function fetchAllSheets() {
   const entries = await Promise.all([
-    SHEET_CSV_URLS.daily ? fetchCsvTab(SHEET_CSV_URLS.daily) : Promise.resolve(MOCK_RAW_DATA.dailyRows),
+    SHEET_CSV_URLS.daily ? fetchCsvTab(SHEET_CSV_URLS.daily) : Promise.resolve([]),
     SHEET_CSV_URLS.shared ? fetchCsvTab(SHEET_CSV_URLS.shared) : Promise.resolve([]),
     SHEET_CSV_URLS.communications ? fetchCsvTab(SHEET_CSV_URLS.communications) : Promise.resolve([]),
     SHEET_CSV_URLS.power ? fetchCsvTab(SHEET_CSV_URLS.power) : Promise.resolve([]),
@@ -895,11 +708,6 @@ function applyRawData(raw, timestamp, source) {
   renderAllCoursesDirectory();
   renderLastUpdated();
   refreshDebugSuggestions();
-
-  const badge = document.getElementById("dataModeBadge");
-  if (badge) {
-    badge.hidden = source !== "mock";
-  }
 }
 
 function formatArabicDateTime(ts) {
@@ -932,16 +740,9 @@ async function refreshData({ manual = false } = {}) {
   if (btn) btn.classList.add("is-loading");
 
   try {
-    if (USE_MOCK_DATA || !hasValidSheetUrls()) {
-      const now = Date.now();
-      applyRawData(MOCK_RAW_DATA, now, "mock");
-      if (manual) {
-        showToast(
-          USE_MOCK_DATA
-            ? "تم تحديث المعاينة بالبيانات التجريبية."
-            : "لم يتم ضبط روابط Google Sheet بعد — تم عرض البيانات الافتراضية."
-        );
-      }
+    if (!hasValidSheetUrls()) {
+      renderInitialErrorState();
+      if (manual) showToast("لم يتم ضبط روابط Google Sheet بعد.");
       return;
     }
 
@@ -994,6 +795,10 @@ function renderDailyLinks() {
   if (!grid || !state.data) return;
 
   const cards = state.data.daily || [];
+  if (cards.length === 0) {
+    grid.innerHTML = `<p class="daily-empty-state">لا توجد روابط يومية متاحة حالياً.</p>`;
+    return;
+  }
   grid.innerHTML = cards
     .map((card) => {
       const iconSvg = ICONS[card.icon] || ICONS.link;
@@ -1128,12 +933,12 @@ function renderActivePlan() {
   const panel = document.getElementById("planPanel");
   if (panel) panel.setAttribute("aria-labelledby", `tab-${plan.id}`);
 
-  // شارة الملخص
-  const courses = state.data[plan.id] || [];
+  // شارة الملخص (مطابقة تماماً لإجمالي المواد الظاهرة داخل قائمة المواد بعد دمج المشترك)
+  const mergedCount = getMergedPlanCourses(plan.id).filter((c) => resolveCourseYearGroup(plan.id, c) !== null).length;
   const hotspots = getPlanHotspots(plan.id);
   const summaryChip = document.getElementById("planSummaryChip");
   if (summaryChip) {
-    summaryChip.textContent = `${plan.title} • ${courses.length} مادة`;
+    summaryChip.textContent = `${plan.title} • ${mergedCount} مادة`;
   }
 
   // تلميح عدد نقاط الضغط
@@ -1454,14 +1259,16 @@ function renderCourseList() {
     state.activeFilter = "all";
   }
 
-  // أزرار التصفية السريعة
+  // أزرار التصفية السريعة + زر فتح/إغلاق جميع السنوات
   if (groupOrder.length > 1) {
+    const toggleLabel = state.activeFilter === "all" ? "فتح الكل" : "إغلاق الكل";
     filterBar.innerHTML = [
       `<button type="button" class="filter-chip ${state.activeFilter === "all" ? "is-active" : ""}" data-filter="all">الكل (${totalAssignedCourses})</button>`,
       ...groupOrder.map(
         (g) =>
           `<button type="button" class="filter-chip ${state.activeFilter === g ? "is-active" : ""}" data-filter="${escapeHtml(g)}">${escapeHtml(g)} (${groups.get(g).length})</button>`
-      )
+      ),
+      `<button type="button" class="accordion-toggle-all-btn" id="toggleAllAccordionsBtn">${toggleLabel}</button>`
     ].join("");
 
     filterBar.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -1540,6 +1347,23 @@ function renderCourseList() {
       }
     });
   });
+
+  // ربط زر فتح/إغلاق الكل مع حالة الأكورديون الفعلية
+  const toggleAllBtn = document.getElementById("toggleAllAccordionsBtn");
+  const accordions = [...container.querySelectorAll(".course-accordion")];
+  if (toggleAllBtn && accordions.length > 0) {
+    const syncToggleLabel = () => {
+      const allOpen = accordions.every((d) => d.open);
+      toggleAllBtn.textContent = allOpen ? "إغلاق الكل" : "فتح الكل";
+    };
+    syncToggleLabel();
+    toggleAllBtn.addEventListener("click", () => {
+      const shouldOpen = !accordions.every((d) => d.open);
+      accordions.forEach((d) => { d.open = shouldOpen; });
+      syncToggleLabel();
+    });
+    accordions.forEach((d) => d.addEventListener("toggle", syncToggleLabel));
+  }
 }
 
 function setActiveView(view) {
@@ -2689,7 +2513,7 @@ function bootstrap() {
   registerServiceWorkerSafely();
 
   // عرض فوري لأحدث نسخة محفوظة إن وجدت، مع تحديث حي من Google Sheet في الخلفية
-  if (!USE_MOCK_DATA && hasValidSheetUrls()) {
+  if (hasValidSheetUrls()) {
     const cached = loadCache();
     if (cached) {
       applyRawData(cached.raw, cached.timestamp, "cache");
@@ -2701,7 +2525,7 @@ function bootstrap() {
       splashCtrl.markDataReady();
     });
   } else {
-    applyRawData(MOCK_RAW_DATA, Date.now(), "mock");
+    renderInitialErrorState();
     splashCtrl.markDataReady();
   }
 }

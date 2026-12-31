@@ -6,7 +6,7 @@
    - لا يكسر التطبيق أبداً عند الفتح المحلي أو عند غياب الخادم
    ========================================================= */
 
-const CACHE_VERSION = 'spark-team-v18';
+const CACHE_VERSION = 'spark-team-v20';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
@@ -18,11 +18,14 @@ const CORE_ASSETS = [
   './hotspots.js',
   './app.js',
   './manifest.json',
-  './assets/logo.png',
+  './assets/logo.webp',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/splash-screen.jpeg',
   './assets/splash-screen-desktop.jpeg',
+  './assets/plan-telecom.svg',
+  './assets/plan-power.svg',
+  './assets/plan-power-tech.svg',
   './assets/fonts/Tajawal-Regular.ttf',
   './assets/fonts/Tajawal-Medium.ttf',
   './assets/fonts/Tajawal-Bold.ttf',
@@ -75,7 +78,7 @@ function isFontOrPlanImage(url) {
     path.endsWith('.ttf') ||
     path.endsWith('.woff2') ||
     path.includes('/assets/plan-') ||
-    path.endsWith('/assets/logo.png') ||
+    path.endsWith('/assets/logo.webp') ||
     path.includes('/assets/icon-') ||
     path.endsWith('/assets/splash-screen.jpeg') ||
     path.endsWith('/assets/splash-screen-desktop.jpeg')

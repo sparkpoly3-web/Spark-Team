@@ -684,39 +684,6 @@ a {
   gap: 36px;
 }
 
-.welcome-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 18px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-}
-
-.welcome-text {
-  margin: 0;
-  font-size: clamp(0.95rem, 1.8vw, 1.08rem);
-  color: var(--text);
-  line-height: 1.55;
-}
-
-.data-mode-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid rgba(255, 136, 17, 0.30);
-}
-
 /* ----- الأقسام ----- */
 .section {
   display: flex;
@@ -871,52 +838,13 @@ a.daily-tile-box:focus-visible {
   color: var(--accent-contrast);
 }
 
-.daily-link-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex: 1 1 140px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 11px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
+.daily-empty-state {
+  margin: 0;
+  padding: 14px 18px;
   font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text);
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-}
-
-.daily-link-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.daily-link-btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.daily-link-btn--primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.daily-link-sub {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 500;
-  opacity: 0.86;
-  line-height: 1.25;
-}
-
-.daily-link-btn svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
+  color: var(--text-muted);
+  text-align: center;
+  width: 100%;
 }
 
 /* ----- تبويبات الخطط الدراسية ----- */
@@ -1138,12 +1066,12 @@ a.daily-tile-box:focus-visible {
 /* على شاشات اللابتوب وسطح المكتب: احتواء الخطة كاملة داخل ارتفاع الشاشة دون قصّ أو إزاحة للـ Hotspots */
 @media (min-width: 1024px) {
   .plan-viewport:not(:fullscreen):not(:-webkit-full-screen) {
-    width: min(100%, calc((100vh - 160px) * 1.4143));
-    width: min(100%, calc((100dvh - 160px) * 1.4143));
+    width: min(100%, calc((100vh - 180px) * 1.4143));
+    width: min(100%, calc((100dvh - 180px) * 1.4143));
     max-width: 100%;
     height: auto;
-    max-height: calc(100vh - 160px);
-    max-height: calc(100dvh - 160px);
+    max-height: calc(100vh - 180px);
+    max-height: calc(100dvh - 180px);
     aspect-ratio: 1.4143 / 1;
     margin-inline: auto;
   }
@@ -1481,6 +1409,31 @@ a.daily-tile-box:focus-visible {
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.accordion-toggle-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 136, 17, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.accordion-toggle-all-btn:hover,
+.accordion-toggle-all-btn:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  outline: none;
 }
 
 .course-accordion[open] {
