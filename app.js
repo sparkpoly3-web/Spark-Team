@@ -2469,41 +2469,7 @@ function initEvents() {
   });
 }
 
-function initSplashScreen() {
-  const splash = document.getElementById("splashScreen");
-  if (!splash) return { markDataReady: () => {} };
-
-  const start = Date.now();
-  const minDisplayMs = 1550;
-  const maxDisplayMs = 2000;
-  let hidden = false;
-  let timerId = null;
-
-  const hide = () => {
-    if (hidden) return;
-    hidden = true;
-    if (timerId) clearTimeout(timerId);
-    splash.classList.add("is-hidden");
-    setTimeout(() => {
-      splash.remove();
-    }, 600);
-  };
-
-  // إخفاء احتياطي خلال 2 ثانية كحد أقصى حتى مع بطء الشبكة
-  timerId = setTimeout(hide, maxDisplayMs);
-
-  return {
-    markDataReady: () => {
-      const elapsed = Date.now() - start;
-      const wait = Math.max(0, minDisplayMs - elapsed);
-      setTimeout(hide, wait);
-    }
-  };
-}
-
 function bootstrap() {
-  const splashCtrl = initSplashScreen();
-
   initThemeToggle();
   initImageViewer();
   initSearch();
@@ -2517,16 +2483,12 @@ function bootstrap() {
     const cached = loadCache();
     if (cached) {
       applyRawData(cached.raw, cached.timestamp, "cache");
-      splashCtrl.markDataReady();
     } else {
       renderInitialLoadingState();
     }
-    Promise.resolve(refreshData({ manual: false })).finally(() => {
-      splashCtrl.markDataReady();
-    });
+    refreshData({ manual: false });
   } else {
     renderInitialErrorState();
-    splashCtrl.markDataReady();
   }
 }
 
