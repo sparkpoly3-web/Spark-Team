@@ -2565,8 +2565,43 @@ function initEvents() {
   });
 }
 
+function initBackgroundGlow() {
+  const bg = document.querySelector(".spark-bg");
+  if (!bg) return;
+  if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    return;
+  }
+
+  let rafId = null;
+  let targetX = 50;
+  let targetY = 35;
+
+  const update = () => {
+    rafId = null;
+    bg.style.setProperty("--mouse-x", `${targetX.toFixed(2)}%`);
+    bg.style.setProperty("--mouse-y", `${targetY.toFixed(2)}%`);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      targetX = (e.clientX / window.innerWidth) * 100;
+      targetY = (e.clientY / window.innerHeight) * 100;
+      bg.classList.add("has-pointer");
+      if (!rafId) rafId = requestAnimationFrame(update);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("pointerleave", () => {
+    bg.classList.remove("has-pointer");
+  });
+}
+
 function bootstrap() {
   initThemeToggle();
+  initBackgroundGlow();
   initImageViewer();
   initSearch();
   initDirectorySearch();

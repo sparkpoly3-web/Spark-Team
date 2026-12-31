@@ -133,7 +133,7 @@ body {
   transition: color var(--transition);
 }
 
-/* ----- خلفية هندسية حديثة وخفيفة جداً (Fixed CSS/SVG) ----- */
+/* ----- خلفية هندسية حديثة (Fixed CSS/SVG + إضاءة أطراف وضوء تفاعلي للماوس) ----- */
 .spark-bg {
   position: fixed;
   inset: 0;
@@ -142,31 +142,63 @@ body {
   overflow: hidden;
   background-color: var(--bg);
   transition: background-color var(--transition);
-  --geo-dot: rgba(90, 98, 120, 0.11);
-  --geo-stroke: rgba(90, 98, 120, 0.10);
-  --geo-cross: rgba(90, 98, 120, 0.12);
-  --geo-accent: rgba(255, 136, 17, 0.08);
-  --geo-glow: rgba(255, 136, 17, 0.055);
+  --geo-dot: rgba(90, 98, 120, 0.19);
+  --geo-stroke: rgba(14, 20, 40, 0.14);
+  --geo-cross: rgba(90, 98, 120, 0.22);
+  --geo-accent: rgba(255, 136, 17, 0.15);
+  --geo-glow: rgba(255, 136, 17, 0.085);
+  --geo-edge-cool: rgba(14, 20, 40, 0.045);
+  --mouse-x: 50%;
+  --mouse-y: 35%;
+  --mouse-glow: rgba(255, 136, 17, 0.075);
 }
 
 [data-theme="dark"] .spark-bg,
 .dark .spark-bg {
-  --geo-dot: rgba(220, 230, 255, 0.075);
-  --geo-stroke: rgba(220, 230, 255, 0.075);
-  --geo-cross: rgba(220, 230, 255, 0.095);
-  --geo-accent: rgba(255, 136, 17, 0.095);
-  --geo-glow: rgba(255, 136, 17, 0.065);
+  --geo-dot: rgba(90, 98, 120, 0.34);
+  --geo-stroke: rgba(220, 230, 255, 0.14);
+  --geo-cross: rgba(220, 230, 255, 0.18);
+  --geo-accent: rgba(255, 136, 17, 0.18);
+  --geo-glow: rgba(255, 136, 17, 0.10);
+  --geo-edge-cool: rgba(90, 98, 120, 0.12);
+  --mouse-glow: rgba(255, 136, 17, 0.095);
+}
+
+.spark-bg::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background-image:
+    radial-gradient(ellipse 46% 38% at 0% 0%, var(--geo-glow), transparent 70%),
+    radial-gradient(ellipse 46% 40% at 100% 100%, var(--geo-glow), transparent 72%),
+    radial-gradient(ellipse 40% 34% at 100% 0%, var(--geo-edge-cool), transparent 70%),
+    radial-gradient(ellipse 40% 34% at 0% 100%, var(--geo-edge-cool), transparent 70%);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.spark-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(520px circle at var(--mouse-x) var(--mouse-y), var(--mouse-glow), transparent 65%);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spark-bg.has-pointer::after {
+    opacity: 1;
+  }
 }
 
 .spark-bg-dots {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(circle at 0% 0%, var(--geo-glow), transparent 34%),
-    radial-gradient(circle at 100% 100%, var(--geo-glow), transparent 36%),
-    radial-gradient(var(--geo-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-  background-position: center, center, center;
+  background-image: radial-gradient(var(--geo-dot) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+  background-position: center;
 }
 
 .spark-bg-svg {
